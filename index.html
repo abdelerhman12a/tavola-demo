@@ -1,0 +1,2108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تافولا Tavola — طعم يحكي حضارة | اطلب وصمّم وجبتك</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23e8531e'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='serif' font-size='36' fill='%23f6efdf'%3E%D8%AA%3C/text%3E%3C/svg%3E" />
+  <meta name="description" content="تافولا الزقازيق — صمّم البرجر والمضغوط والمشويات والكريب والريزو والباستا تفاعلياً واطلب مباشرة على واتساب." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+      --green: #0f3327;
+      --green-2: #1a4a38;
+      --green-deep: #092119;
+      --cream: #f6efdf;
+      --ink: #17201b;
+      --mustard: #f5b82e;
+      --orange: #e8531e;
+      --tomato: #e5432d;
+    }
+
+    @property --W {
+      syntax: "<length>";
+      inherits: true;
+      initial-value: 260px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: clip;
+      background: var(--green);
+      color: var(--cream);
+      font-family: 'Cairo', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      scroll-behavior: smooth;
+    }
+
+    .font-serif-ar { font-family: 'Aref Ruqaa', serif; }
+    .font-mono-num { font-family: 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; }
+
+    .tavola-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(110% 75% at 50% 100%, #1d5340 0%, transparent 62%),
+        radial-gradient(55% 45% at 100% 0%, rgba(232, 83, 30, 0.16) 0%, transparent 70%),
+        radial-gradient(50% 45% at 0% 0%, #164132 0%, transparent 70%),
+        var(--green);
+    }
+    .to-grain {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.14;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* ── Stage & Burger Physics ── */
+    .stage-container {
+      --W0: min(22vw, 295px);
+      --stageH: 375px;
+      --H: 1.45;
+      --top: 0.9;
+      --W: min(var(--W0), calc(var(--stageH) / var(--H)));
+      position: relative;
+      width: 100%;
+      height: var(--stageH);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      transition: --W 0.5s var(--ease);
+    }
+
+    @media (max-width: 1024px) {
+      .stage-container {
+        --W0: min(46vw, 225px);
+        --stageH: 305px;
+      }
+    }
+
+    .to-disc {
+      position: absolute;
+      left: 50%;
+      bottom: -8px;
+      width: calc(var(--W0) * 1.56);
+      max-width: 405px;
+      aspect-ratio: 1;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 38%, #22604a, var(--green-2) 70%);
+      box-shadow:
+        0 0 0 1px rgba(245, 184, 46, 0.28),
+        0 0 0 10px rgba(246, 239, 223, 0.025),
+        0 0 0 11px rgba(246, 239, 223, 0.06);
+      pointer-events: none;
+    }
+    .to-floor {
+      position: absolute;
+      left: 50%;
+      bottom: -8px;
+      width: calc(var(--W) * 1.32);
+      height: calc(var(--W) * 0.14);
+      transform: translateX(-50%);
+      background: radial-gradient(closest-side, rgba(0, 0, 0, 0.5), transparent);
+      pointer-events: none;
+    }
+
+    .to-stack {
+      position: relative;
+      width: 0;
+      height: 0;
+      transform-origin: 50% 100%;
+      z-index: 5;
+    }
+
+    .to-piece {
+      position: absolute;
+      left: 0;
+      bottom: calc(var(--b) * var(--W));
+      width: calc(var(--w) * var(--W));
+      z-index: var(--z);
+      transform: translateX(calc(-50% + var(--x, 0) * var(--W)));
+      transition: bottom 0.45s var(--ease);
+      cursor: pointer;
+      background: transparent;
+      border: 0;
+      padding: 0;
+    }
+    .to-piece img {
+      display: block;
+      width: 100%;
+      height: auto;
+      transform-origin: 50% 100%;
+      user-select: none;
+      filter: drop-shadow(0 calc(var(--W) * 0.018) calc(var(--W) * 0.014) rgba(0, 0, 0, 0.34));
+      animation: to-drop 0.52s both;
+      animation-delay: var(--d, 0ms);
+    }
+    .to-piece:not(.to-bun):not(.to-lid):hover img {
+      filter: drop-shadow(0 calc(var(--W) * 0.018) calc(var(--W) * 0.014) rgba(0, 0, 0, 0.38)) brightness(1.12);
+    }
+    .to-piece.is-leaving { pointer-events: none; }
+    .to-piece.is-leaving img {
+      animation: to-leave 0.32s cubic-bezier(0.5, 0, 0.75, 0) both;
+    }
+    .to-bun { pointer-events: none; }
+    .to-bun img { animation: to-in 0.5s var(--ease) both; }
+
+    .to-lid { pointer-events: none; transition: bottom 0.55s var(--ease); }
+    .to-lid img { animation: to-bob 2.5s ease-in-out infinite alternate; }
+    .is-crowned .to-lid { transition: bottom 0.28s cubic-bezier(0.6, 0, 0.9, 0.5); }
+    .is-crowned .to-lid img { animation: none; }
+
+    .to-pick {
+      position: absolute;
+      left: 50%;
+      bottom: 62%;
+      width: max(3px, calc(var(--W) * 0.012));
+      height: calc(var(--W) * 0.42);
+      transform: translate(-50%, -140%);
+      border-radius: 3px;
+      background: linear-gradient(90deg, #c99a5b, #f0d3a0 45%, #b98545);
+      opacity: 0;
+      transition: opacity 0.15s, transform 0.2s;
+    }
+    .to-pick i {
+      position: absolute;
+      left: 100%;
+      top: 4%;
+      width: calc(var(--W) * 0.21);
+      height: calc(var(--W) * 0.11);
+      background: var(--orange);
+      clip-path: polygon(0 0, 100% 0, 82% 50%, 100% 100%, 0 100%);
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding-left: calc(var(--W) * 0.04);
+    }
+    .to-pick i::after {
+      content: "T";
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: max(9px, calc(var(--W) * 0.062));
+      font-weight: 700;
+      color: #f6efdf;
+      line-height: 1;
+    }
+    .is-crowned .to-pick {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      transition: opacity 0.12s 0.42s, transform 0.3s 0.42s cubic-bezier(0.5, 0, 0.6, 1.5);
+    }
+
+    .to-ruler {
+      position: absolute;
+      left: max(10px, calc(50% - var(--W) * 0.72));
+      bottom: 0;
+      width: 10px;
+      height: calc(var(--top) * var(--W));
+      max-height: 92%;
+      border-right: 1.5px solid rgba(246, 239, 223, 0.5);
+      border-top: 1.5px solid rgba(246, 239, 223, 0.5);
+      background: repeating-linear-gradient(to top, rgba(246, 239, 223, 0.45) 0 1.5px, transparent 1.5px calc(var(--W) / 11)) right bottom / 6px 100% no-repeat;
+      transition: height 0.4s var(--ease);
+      z-index: 6;
+    }
+    .to-ruler span {
+      position: absolute;
+      left: 14px;
+      top: -0.95em;
+      white-space: nowrap;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--mustard);
+      background: rgba(9, 33, 25, 0.9);
+      border: 1px solid rgba(245, 184, 46, 0.35);
+      padding: 2px 7px;
+      border-radius: 6px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+    @media (min-width: 640px) {
+      .to-ruler span {
+        left: auto;
+        right: 15px;
+      }
+    }
+
+    @keyframes to-drop {
+      0% { opacity: 0; transform: translateY(-42vh) rotate(var(--tilt, 0deg)); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+      14% { opacity: 1; }
+      65% { transform: translateY(0) scale(1.04, 0.84); animation-timing-function: ease-out; }
+      84% { transform: translateY(-5%) scale(0.99, 1.05); animation-timing-function: ease-in-out; }
+      100% { transform: none; }
+    }
+    @keyframes to-leave {
+      to { opacity: 0; transform: translate(65%, -28%) rotate(15deg); }
+    }
+    @keyframes to-in {
+      from { opacity: 0; transform: translateY(12%); }
+    }
+    @keyframes to-bob {
+      from { transform: translateY(-5%) rotate(-1.2deg); }
+      to { transform: translateY(5%) rotate(1.2deg); }
+    }
+    @keyframes pop-in {
+      0% { opacity: 0; transform: scale(0.62) translateY(-16px); }
+      68% { opacity: 1; transform: scale(1.05) translateY(2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes stage-drop {
+      0% { opacity: 0; transform: translate(-50%, -62%) scale(0.86); }
+      66% { opacity: 1; transform: translate(-50%, -48%) scale(1.05, 0.93); }
+      85% { transform: translate(-50%, -51%) scale(0.98, 1.03); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+    @keyframes cone-drop {
+      0% { opacity: 0; transform: translate(-50%, -48px) scale(0.92); }
+      65% { opacity: 1; transform: translate(-50%, 3px) scale(1.04, 0.92); }
+      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .anim-pop { animation: pop-in 0.42s var(--spring) both; }
+    .anim-stage-drop { animation: stage-drop 0.46s var(--spring) both; }
+    .anim-cone-drop { animation: cone-drop 0.44s var(--spring) both; }
+
+    /* ── Paper Receipt ── */
+    .to-bill {
+      filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.38));
+    }
+    .to-bill-in {
+      --s: 7px;
+      padding: 20px 18px 28px;
+      background: var(--cream);
+      color: var(--ink);
+      border-radius: 14px 14px 0 0;
+      -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--s)) 100%;
+      mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--s)) 100%;
+    }
+    @media (min-width: 1024px) {
+      .to-bill-in { transform: rotate(-1deg); }
+    }
+
+    /* ── Tray Tiles ── */
+    .to-tray-in {
+      background: rgba(246, 239, 223, 0.08);
+      border: 1px solid rgba(246, 239, 223, 0.15);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .to-tile {
+      transition: background 0.2s, transform 0.2s var(--spring), border-color 0.2s;
+      min-height: 82px;
+    }
+    .to-tile:hover:not(:disabled) {
+      background: rgba(246, 239, 223, 0.13);
+      transform: translateY(-2px);
+    }
+    .to-tile:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    .to-tile.is-on {
+      background: rgba(245, 184, 46, 0.18);
+      border-color: rgba(245, 184, 46, 0.55);
+    }
+
+    .thin-scroll::-webkit-scrollbar { height: 5px; width: 5px; }
+    .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(246, 239, 223, 0.22); border-radius: 99px; }
+    .receipt-scroll::-webkit-scrollbar { width: 4px; }
+    .receipt-scroll::-webkit-scrollbar-thumb { background: rgba(23, 32, 27, 0.25); border-radius: 99px; }
+
+    .btn-mustard {
+      background: var(--mustard);
+      color: var(--ink);
+      box-shadow: 0 3px 0 #b9841a;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn-mustard:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 0 #b9841a; }
+    .btn-mustard:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 #b9841a; }
+    .btn-mustard:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-orange {
+      background: var(--orange);
+      color: #fff;
+      box-shadow: 0 3px 0 #a3320d;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn-orange:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 0 #a3320d; }
+    .btn-orange:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 #a3320d; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen relative">
+  <div class="tavola-bg"></div>
+  <div class="to-grain"></div>
+
+  <!-- ── Main Wrapper ── -->
+  <div class="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pb-28 lg:pb-8 flex flex-col min-h-screen">
+
+    <!-- ── Header ── -->
+    <header class="py-3.5 flex flex-wrap items-center justify-between gap-2.5 border-b border-[#f6efdf]/10">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-[#e8531e] flex items-center justify-center shadow-lg border border-[#f5b82e]/40 shrink-0">
+          <span class="font-serif-ar text-2xl text-[#f6efdf] leading-none pt-1">ت</span>
+        </div>
+        <div>
+          <div class="flex items-baseline gap-2">
+            <h1 class="text-xl sm:text-2xl font-black tracking-tight text-[#f6efdf]">تافولا <span class="text-[#f5b82e] font-serif-ar font-normal">Tavola</span></h1>
+            <span class="hidden sm:inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#e8531e]/20 text-[#f5b82e] border border-[#f5b82e]/30">الزقازيق · طعم يحكي حضارة</span>
+          </div>
+          <p class="text-[11px] text-[#f6efdf]/65">بجوار بوابة نادي الشرقية · الخط الساخن <span class="font-mono-num text-[#f5b82e]">17432</span></p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-sunday-deal" type="button" class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#e8531e] hover:bg-[#d14716] text-white text-xs font-bold shadow-md transition active:scale-95">
+          <span>🔥</span>
+          <span>عرض الأحد: ٢ برجر بـ 160 ج.م</span>
+        </button>
+
+        <button id="btn-blueprint" type="button" class="px-3 py-2 rounded-full border border-[#f6efdf]/25 hover:bg-[#f6efdf]/10 text-xs font-bold text-[#f6efdf] transition">
+          💡 خطة التطبيق لكل المنيو
+        </button>
+      </div>
+    </header>
+
+    <!-- ── Category Mode Switcher ── -->
+    <nav class="py-3 flex items-center gap-2 overflow-x-auto thin-scroll" aria-label="أقسام المنيو التفاعلية">
+      <button type="button" data-mode="burger" class="mode-tab shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold border transition bg-[#f5b82e] text-[#17201b] border-[#f5b82e] shadow-md">
+        <span>🍔</span>
+        <span>برجر تافولا</span>
+        <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-black/15">تراص طبقات</span>
+      </button>
+      <button type="button" data-mode="madghout" class="mode-tab shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold border border-[#f6efdf]/15 bg-[#f6efdf]/5 text-[#f6efdf] hover:bg-[#f6efdf]/10 transition">
+        <span>🍗</span>
+        <span>مضغوط ووجبات مشوي</span>
+        <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-white/10">بوكس تافولا</span>
+      </button>
+      <button type="button" data-mode="grills" class="mode-tab shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold border border-[#f6efdf]/15 bg-[#f6efdf]/5 text-[#f6efdf] hover:bg-[#f6efdf]/10 transition">
+        <span>🔥</span>
+        <span>مشويات بالوزن وصواني</span>
+        <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-white/10">صينية + ميزان</span>
+      </button>
+      <button type="button" data-mode="crepe" class="mode-tab shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold border border-[#f6efdf]/15 bg-[#f6efdf]/5 text-[#f6efdf] hover:bg-[#f6efdf]/10 transition">
+        <span>🌯</span>
+        <span>كريب وسندوتشات</span>
+        <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-white/10">مثلث / رول / كونو</span>
+      </button>
+      <button type="button" data-mode="bowls" class="mode-tab shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold border border-[#f6efdf]/15 bg-[#f6efdf]/5 text-[#f6efdf] hover:bg-[#f6efdf]/10 transition">
+        <span>🍝</span>
+        <span>ريزو وباستا ومقبلات</span>
+        <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-white/10">بولة + جبنة سايحة</span>
+      </button>
+    </nav>
+
+    <!-- ── Main 3-Column Interactive Workspace ── -->
+    <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start mt-1">
+
+      <!-- RIGHT COLUMN: Editorial Copy & Presets -->
+      <div class="lg:col-span-3 flex flex-col gap-4 order-2 lg:order-1">
+        <div>
+          <div class="inline-flex items-center gap-2 text-[11px] font-bold tracking-wider text-[#f5b82e] mb-2">
+            <span class="w-2 h-2 rounded-full bg-[#f5b82e] shadow-[0_0_0_4px_rgba(245,184,46,0.2)]"></span>
+            <span id="copy-eyebrow">برجر مشوي على الفحم · صمّمه بطريقتك</span>
+          </div>
+          <h2 id="copy-title" class="text-3xl sm:text-4xl font-black leading-[1.08] tracking-tight">
+            ابنيها <span class="font-serif-ar font-normal text-[#f5b82e]">على مزاجك.</span>
+          </h2>
+          <p id="copy-sub" class="text-sm text-[#f6efdf]/75 mt-2 leading-relaxed">
+            اختار الطبقات من الصينية تحت، أو اختار برجر جاهز من منيو تافولا وعدّل عليه بضغطة.
+          </p>
+        </div>
+
+        <div class="pr-3.5 border-r-2 border-[#f5b82e] min-h-[58px]">
+          <p id="last-label" class="text-[11px] font-bold text-[#f5b82e] mb-0.5">إزاي تشتغل؟</p>
+          <p id="last-note" class="text-xs text-[#f6efdf]/90 leading-relaxed">
+            اضغط على أي طبقة تحت عشان تنزل على الساندوتش، واضغط على أي طبقة في البرجر لو عايز تشيلها.
+          </p>
+        </div>
+
+        <div class="bg-[#f6efdf]/5 border border-[#f6efdf]/12 rounded-2xl p-3">
+          <div class="flex items-center justify-between mb-2">
+            <span id="presets-heading" class="text-xs font-bold text-[#f5b82e]">جاهز من منيو تافولا (اضغط للتعبئة)</span>
+            <span class="text-[10px] text-[#f6efdf]/55">أسعار المنيو</span>
+          </div>
+          <div id="presets-list" class="grid grid-cols-2 lg:grid-cols-1 gap-1.5 max-h-[210px] overflow-y-auto thin-scroll pl-1">
+          </div>
+        </div>
+      </div>
+
+      <!-- CENTER COLUMN: Interactive Visual Stage -->
+      <div class="lg:col-span-5 flex flex-col items-center justify-center order-1 lg:order-2">
+        <div id="visual-stage" class="stage-container">
+          <div class="to-disc"></div>
+          <div class="to-floor"></div>
+
+          <div id="stage-ruler" class="to-ruler">
+            <span id="ruler-value">11.0 سم</span>
+          </div>
+
+          <div id="stage-canvas" class="relative w-full h-full flex items-end justify-center z-10"></div>
+        </div>
+
+        <div id="stage-controls" class="relative z-20 w-full max-w-md mt-4 flex flex-wrap items-center justify-center gap-2"></div>
+
+        <div class="w-full max-w-md mt-3 flex items-center gap-2.5">
+          <button id="btn-primary-action" type="button" class="flex-1 py-3 px-5 rounded-full btn-mustard font-extrabold text-sm flex items-center justify-center gap-2">
+            <span id="btn-primary-text">ثبّت البرجر وأضف للطلب ↓</span>
+          </button>
+          <button id="btn-reset-stage" type="button" class="py-3 px-4 rounded-full border border-[#f6efdf]/30 hover:bg-[#f6efdf]/10 text-xs font-bold transition">
+            ابدأ من جديد
+          </button>
+        </div>
+      </div>
+
+      <!-- LEFT COLUMN: Paper Receipt & Multi-Item Cart -->
+      <aside id="receipt-aside" class="lg:col-span-4 order-3 w-full max-w-md mx-auto lg:max-w-none scroll-mt-4">
+        <div class="to-bill">
+          <div class="to-bill-in">
+            <div class="text-center pb-2.5 border-b border-dashed border-[#17201b]/30">
+              <p class="text-xl font-black tracking-tight text-[#17201b]">
+                تافولا <span class="font-serif-ar font-normal text-[#e8531e]">Tavola</span>
+              </p>
+              <p class="text-[10px] font-mono-num tracking-wider text-[#17201b]/65 mt-0.5">
+                ORDER #<span id="order-number">042</span> · الزقازيق · توصيل / استلام
+              </p>
+            </div>
+
+            <div class="py-2.5 border-b border-dashed border-[#17201b]/25">
+              <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-[#e8531e] mb-1.5">
+                <span id="receipt-draft-title" class="truncate">قيد التجهيز الآن: برجر تافولا</span>
+                <span id="receipt-draft-metric" class="font-mono-num text-[#17201b]/65 shrink-0">11.0 سم</span>
+              </div>
+              <ul id="receipt-draft-lines" class="space-y-1 text-xs max-h-[130px] overflow-y-auto receipt-scroll pl-1"></ul>
+              <div class="flex items-center justify-between mt-2 pt-1.5 border-t border-[#17201b]/10 text-xs font-bold">
+                <span>سعر الطبق الحالي</span>
+                <span id="receipt-draft-total" class="font-mono-num text-sm">0.00 ج.م</span>
+              </div>
+            </div>
+
+            <div class="py-2.5">
+              <div class="flex items-center justify-between text-[11px] font-bold text-[#17201b]/70 mb-1.5">
+                <span>سلة الطلبات المؤكدة (<span id="cart-count">0</span>)</span>
+                <button id="btn-clear-cart" type="button" class="text-[10px] text-[#e5432d] hover:underline hidden">مسح السلة</button>
+              </div>
+              <ul id="receipt-cart-lines" class="space-y-1.5 text-xs max-h-[150px] overflow-y-auto receipt-scroll pl-1">
+                <li class="text-[11px] text-[#17201b]/50 italic">اضغط "أضف للطلب" عشان تجمع أكثر من صنف في نفس الفاتورة.</li>
+              </ul>
+            </div>
+
+            <div class="mt-1 pt-2.5 border-t-2 border-dashed border-[#17201b]/35 flex items-baseline justify-between">
+              <div>
+                <span class="block text-[10px] font-bold uppercase text-[#17201b]/60">الإجمالي الكلي</span>
+                <span class="text-[10px] text-[#17201b]/55">شامل الطبق الحالي + السلة</span>
+              </div>
+              <b id="receipt-grand-total" class="font-mono-num text-2xl font-extrabold text-[#17201b]">0.00 <span class="text-xs font-sans">ج.م</span></b>
+            </div>
+          </div>
+
+          <div class="mt-3 flex gap-2">
+            <button id="btn-checkout" type="button" class="flex-1 py-3.5 px-5 rounded-full btn-orange font-extrabold text-sm flex items-center justify-center gap-2">
+              <span>📲</span>
+              <span>تأكيد وإرسال الطلب واتساب</span>
+            </button>
+          </div>
+          <p class="text-center text-[10px] text-[#f6efdf]/55 mt-2">
+            طلب مباشر للمطعم بدون عمولة تطبيقات · واتساب 01553706503
+          </p>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ── Bottom Interactive Ingredient / Item Tray ── -->
+    <section class="mt-6" aria-label="صينية المكونات والاختيارات">
+      <div class="to-tray-in rounded-3xl p-2.5 sm:p-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-2 pb-2">
+          <span id="tray-heading" class="text-xs font-bold text-[#f5b82e]">صينية الطبقات — اضغط للإضافة</span>
+          <span id="tray-hint" class="text-[11px] text-[#f6efdf]/60">اضغط للإضافة · اضغط على البرجر للحذف</span>
+        </div>
+        <div id="tray-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-12 gap-1.5"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ── Mobile Floating Summary Bar ── -->
+  <div class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#092119]/95 backdrop-blur-md border-t border-[#f6efdf]/15 px-3.5 py-2.5 flex items-center justify-between gap-2">
+    <a href="#receipt-aside" class="flex items-center gap-2 min-w-0">
+      <div>
+        <span class="block text-[10px] text-[#f6efdf]/65">الإجمالي · عرض الفاتورة</span>
+        <span id="mobile-grand-total" class="font-mono-num text-base font-extrabold text-[#f5b82e]">0.00 ج.م</span>
+      </div>
+    </a>
+    <button id="btn-mobile-checkout" type="button" class="px-4 py-2.5 rounded-full btn-orange text-xs font-extrabold flex items-center gap-1.5 shrink-0">
+      <span>📲</span>
+      <span>أتمم الطلب واتساب</span>
+    </button>
+  </div>
+
+  <!-- ── Toast Notification ── -->
+  <div id="toast" role="status" aria-live="polite" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-[#f5b82e] text-[#17201b] font-bold text-xs shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-[-10px] max-w-[90vw] text-center">
+    تمت الإضافة بنجاح
+  </div>
+
+  <!-- ── WhatsApp Checkout Modal ── -->
+  <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+    <div class="bg-[#f6efdf] text-[#17201b] w-full max-w-md rounded-3xl p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <button id="close-checkout" type="button" aria-label="إغلاق" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-[#17201b]/10 hover:bg-[#17201b]/20 flex items-center justify-center font-bold">✕</button>
+      <p class="text-[11px] font-bold text-[#e8531e] mb-1">تافولا الزقازيق · طلب مباشر</p>
+      <h3 class="text-2xl font-black mb-1">طلبك جاهز على <span class="font-serif-ar font-normal text-[#e8531e]">الشواية!</span></h3>
+      <p id="checkout-summary-text" class="text-xs text-[#17201b]/75 mb-4"></p>
+
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-bold mb-1">الاسم</label>
+          <input id="cust-name" type="text" placeholder="مثال: أحمد محمد" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#17201b]/20 focus:outline-none focus:border-[#e8531e]" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold mb-1">رقم الموبايل</label>
+            <input id="cust-phone" type="tel" placeholder="010xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#17201b]/20 focus:outline-none focus:border-[#e8531e]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">طريقة الاستلام</label>
+            <select id="cust-method" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#17201b]/20 focus:outline-none focus:border-[#e8531e]">
+              <option value="توصيل للمنزل">توصيل للمنزل (الزقازيق)</option>
+              <option value="استلام من الفرع">استلام من الفرع (نادي الشرقية)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">العنوان بالتفصيل (في حالة التوصيل)</label>
+          <input id="cust-address" type="text" placeholder="مثال: القومية، شارع طلبة عويضة، عمارة ..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#17201b]/20 focus:outline-none focus:border-[#e8531e]" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">ملاحظات للمطبخ (اختياري)</label>
+          <input id="cust-notes" type="text" placeholder="مثال: بدون بصل / الصوص في علبة منفصلة" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#17201b]/20 focus:outline-none focus:border-[#e8531e]" />
+        </div>
+      </div>
+
+      <div class="mt-5 flex gap-2">
+        <button id="btn-send-wa" type="button" class="flex-1 py-3 rounded-full bg-[#16a34a] hover:bg-[#15803d] text-white font-extrabold text-sm shadow-md transition">
+          إرسال على واتساب تافولا 📲
+        </button>
+        <button id="btn-copy-order" type="button" class="px-4 py-3 rounded-full border border-[#17201b]/25 hover:bg-[#17201b]/10 text-xs font-bold transition">
+          نسخ الطلب
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Architecture / Pitch Blueprint Modal ── -->
+  <div id="blueprint-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-[#f6efdf] text-[#17201b] w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-3xl p-6 shadow-2xl relative">
+      <button id="close-blueprint" type="button" aria-label="إغلاق" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-[#17201b]/10 hover:bg-[#17201b]/20 flex items-center justify-center font-bold">✕</button>
+      <span class="inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#e8531e]/15 text-[#e8531e] mb-2">خطة تصميم تطبيق تافولا التفاعلي</span>
+      <h3 class="text-2xl font-black mb-2">إزاي نطبّق تجربة "Tall Order" على كل أصناف منيو تافولا؟</h3>
+      <p class="text-xs text-[#17201b]/75 mb-4 leading-relaxed">
+        سر نجاح تجربة <b>Tall Order</b> مش بس إنها برجر بيتراص، لكن إنها بتحول "القائمة النصية المملة" إلى <b>مسرح تفاعلي حي (Visual Stage)</b> + <b>مقياس حي (Live Metric)</b> + <b>فاتورة ورقية بتتحدث لحظياً</b>. عشان نطبّق ده على الـ 12 قسم في منيو تافولا (حوالي 100 صنف)، بنستخدم 5 قوالب بصرية مخصصة:
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="p-3.5 rounded-2xl bg-white border border-[#17201b]/10">
+          <b class="text-sm text-[#0f3327] block mb-1">1. البرجر (تراص رأسي + مسطرة سم)</b>
+          <p class="text-[#17201b]/75 leading-relaxed">نفس محرك Tall Order: طبقات بتقع بفيزياء ارتداد، مسطرة ارتفاع بالسنتيمتر، والخبز العلوي بينزل يثبّت الساندوتش بعلم تافولا. يشمل سنجل ودبل + إضافات (بيف مدخن، تركي، شيدر، هالبينو).</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-white border border-[#17201b]/10">
+          <b class="text-sm text-[#0f3327] block mb-1">2. المضغوط ووجبات المشوي (بوكس تافولا)</b>
+          <p class="text-[#17201b]/75 leading-relaxed">بوكس تافولا الشهير (البرتقالي والأخضر من الغلاف): الأرز المبهر في النص، والعميل يختار نص/ربع مضغوط أو مشوي فينزل في البوكس، ومعاه زرار فوري لـ <b>تحويل ورك لصدر (+14.99)</b> واختيار الصوص (طحينة/ثومية/دقوس) و<b>كومبو (+69.99)</b>.</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-white border border-[#17201b]/10">
+          <b class="text-sm text-[#0f3327] block mb-1">3. المشويات بالوزن والصواني (صينية دائرية + ميزان)</b>
+          <p class="text-[#17201b]/75 leading-relaxed">بدل المسطرة، بنحط <b>ميزان بالجرام + عدّاد "تكفي X أفراد"</b>! العميل يضيف كفتة، طرب، كباب فلتو، شيش (ربع/نص/كيلو أو بالقطعة المختارة) أو يضغط على صنية العلية (700) / الدمار (650) / تافولا 10 أفراد (1200) فتتملي الصينية قدامه.</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-white border border-[#17201b]/10">
+          <b class="text-sm text-[#0f3327] block mb-1">4. الكريب والسندوتشات (تحول الشكل + الكونو)</b>
+          <p class="text-[#17201b]/75 leading-relaxed">تبديل بصري فوري بين <b>كريب مثلث</b> و<b>كريب رول</b>، مع زرار <b>إضافة كونو (+25 ج.م)</b> اللي بيضيف طبقة الجبنة المقرمشة بصرياً، بالإضافة لسندوتشات الحواوشي والمشويات ومكس بوكس 4 و 8.</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-white border border-[#17201b]/10 sm:col-span-2">
+          <b class="text-sm text-[#0f3327] block mb-1">5. الريزو والباستا والمقبلات (بولة تفاعلية + E.X Cheese)</b>
+          <p class="text-[#17201b]/75 leading-relaxed">بولة ريزو (كرسبي/فاهيتا/جمبري) أو طاجن باستا (نجرسكو/ألفريدو/سوبر سوبريم) مع طبقة جبنة موتزاريلا سايحة تفاعلية، وجنبها مقبلات ومشروبات تافولا بتظهر حوالين الطبق.</p>
+        </div>
+      </div>
+
+      <div class="mt-4 p-3.5 rounded-2xl bg-[#0f3327] text-[#f6efdf] text-xs leading-relaxed">
+        <b class="text-[#f5b82e] block mb-1">نصيحة لإقناع إدارة تافولا (من خطتك في الـ PDF):</b>
+        بدل ما تعرض عليهم فكرة نظرية، ابعتلهم لينك النسخة التفاعلية دي وهما يجربوا يبنوا "صنية الدمار" أو "برجر بيج رانشي" بإيديهم ويشوفوا الطلب بيتبعت جاهز على واتساب المطعم (<span class="font-mono-num text-[#f5b82e]">01553706503</span>) بالإجمالي والعنوان من غير عمولة طلبات!
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Application Logic ── -->
+  <script>
+    const TALL_IMG_BASE = "https://studio.smartduke.com/demo/tall-order/img/";
+    const WA_NUMBER = "201553706503";
+
+    const LOCAL_NUM_MAP = {
+      "plate-rice.webp": "1.webp",
+      "piece-hawawshi.webp": "2.webp",
+      "layer-smoked-turkey.webp": "3.webp",
+      "side-onion-rings.webp": "4.webp",
+      "crepe-triangle.webp": "5.webp",
+      "bowl-pasta-base.webp": "6.webp",
+      "cup-daqoos.webp": "7.webp",
+      "piece-kebab.webp": "8.webp",
+      "mix-box.webp": "9.webp",
+      "chicken-orig-qtr.webp": "10.webp",
+      "side-mozzarella-sticks.webp": "11.webp",
+      "topping-fajita.webp": "12.webp",
+      "topping-crispy.webp": "13.webp",
+      "piece-tarb.webp": "14.webp",
+      "chicken-orig-half.webp": "15.webp",
+      "layer-pastrami.webp": "16.webp",
+      "side-pepsi.webp": "17.webp",
+      "crepe-cone-top.webp": "18.webp",
+      "crepe-roll.webp": "19.webp",
+      "box-base.webp": "20.webp",
+      "layer-extra-cheese.webp": "21.webp",
+      "piece-kofta.webp": "22.webp",
+      "topping-shrimp.webp": "23.webp",
+      "layer-jalapeno.webp": "24.webp",
+      "cup-mint-yogurt.webp": "25.webp",
+      "chicken-tandoori-half.webp": "26.webp",
+      "side-fries.webp": "27.webp",
+      "bowl-rizo-base.webp": "28.webp",
+      "side-cheese-fries.webp": "29.webp",
+      "chicken-grilled-half.webp": "30.webp",
+      "meat-madghout.webp": "31.webp",
+      "piece-shish.webp": "32.webp",
+    };
+
+    const imgUrl = (file, isLocal = true) =>
+      isLocal ? `./img/${LOCAL_NUM_MAP[file] || file}` : `${TALL_IMG_BASE}${file}`;
+
+    // ── 1. BURGER DATA ──
+    const BUN = {
+      name: "خبز بريوش تافولا",
+      price: 25,
+      bottom: { img: "bun-bottom.webp", local: false, w: 1, ratio: 0.272, rise: 0.74 },
+      top: { img: "bun-top.webp", local: false, w: 0.99, ratio: 0.399, sink: 0.07 },
+    };
+    const BUN_CM = 11;
+    const LID_GAP = 0.2;
+    const TOP_H = BUN.top.w * BUN.top.ratio;
+
+    const BURGER_LAYERS = [
+      { id: "beef", name: "برجر لحم فحم", note: "قطعة برجر لحم مشوي على الفحم من القطع المختارة.", price: 69.99, img: "beef.webp", local: false, w: 0.98, ratio: 0.353, rise: 0.6, sink: 0.14 },
+      { id: "chicken", name: "برجر دجاج فحم", note: "قطعة برجر فراخ مشوي أو كريسبي تافولا.", price: 49.99, img: "chicken.webp", local: false, w: 1.08, ratio: 0.306, rise: 0.56, sink: 0.2 },
+      { id: "cheese", name: "صوص وشرائح شيدر", note: "شرائح جبنة شيدر سايحة وصوص الشيدر.", price: 14.99, img: "cheese.webp", local: false, w: 1, ratio: 0.378, rise: 0.2, sink: 0.6 },
+      { id: "bacon", name: "سموكد تركي", note: "شرائح رومي مدخن فريش (إضافات تافولا).", price: 29, img: "layer-smoked-turkey.webp", local: true, w: 1.02, ratio: 0.485, rise: 0.22, sink: 0.46 },
+      { id: "egg", name: "بسطرمة / سلامي", note: "شرائح بسطرمة وسلامي مدخن (إضافات تافولا).", price: 20, img: "layer-pastrami.webp", local: true, w: 1.0, ratio: 0.432, rise: 0.22, sink: 0.44 },
+      { id: "pickles", name: "شرائح هالبينو", note: "هالبينو سبايسي فريش (إضافات تافولا).", price: 17.99, img: "layer-jalapeno.webp", local: true, w: 0.9, ratio: 0.331, rise: 0.21, sink: 0.48 },
+      { id: "lettuce", name: "خس فريش", note: "أوراق خس طازجة مقرمشة.", price: 5, img: "lettuce.webp", local: false, w: 1.08, ratio: 0.241, rise: 0.32, sink: 0.45 },
+      { id: "tomato", name: "شرائح طماطم", note: "طماطم طازجة مقطعة سميك.", price: 5, img: "tomato.webp", local: false, w: 0.92, ratio: 0.267, rise: 0.34, sink: 0.36 },
+      { id: "onion", name: "بصل / حلقات بصل", note: "شرائح بصل طازج أو حلقات مقرمشة.", price: 10, img: "onion.webp", local: false, w: 0.88, ratio: 0.194, rise: 0.36, sink: 0.4 },
+      { id: "sauce", name: "صوص رانش / BBQ", note: "صوص كوكتيل، رانش، باربيكيو أو تيستي.", price: 11.99, img: "sauce.webp", local: false, w: 0.94, ratio: 0.27, rise: 0.16, sink: 0.62 },
+    ];
+    const BURGER_BY_ID = Object.fromEntries(BURGER_LAYERS.map(l => [l.id, l]));
+
+    const BURGER_PRESETS = [
+      { name: "تافولا كلاسيك كوكتيل (سنجل)", price: 134.99, layers: ["lettuce", "tomato", "beef", "cheese", "sauce"], note: "برجر فحم مع صوص كوكتيل وشيدر وخس وطماطم" },
+      { name: "برجر BBC تافولا (سنجل)", price: 149.99, layers: ["lettuce", "pickles", "beef", "bacon", "onion", "sauce"], note: "برجر فحم مع صوص باربيكيو وتركي مدخن وهالبينو" },
+      { name: "بيج رانشي برجر (دبل)", price: 219.99, layers: ["lettuce", "beef", "cheese", "beef", "bacon", "egg", "sauce"], note: "دبل برجر فحم مع صوص رانش وتركي مدخن وبسطرمة وشيدر" },
+      { name: "تشيكن ستار تافولا (سنجل)", price: 119.99, layers: ["lettuce", "tomato", "chicken", "egg", "cheese"], note: "برجر فراخ فحم مع مايونيز وبسطرمة وصوص جبنة" },
+      { name: "أوول تشيكن ماك (دبل)", price: 219.99, layers: ["lettuce", "chicken", "bacon", "chicken", "cheese", "sauce"], note: "دبل فراخ مع تركي مدخن وصوص تكساس" },
+    ];
+
+    // ── 2. MADGHOUT & GRILLED MEALS DATA ──
+    const MADGHOUT_ITEMS = [
+      { id: "mad-meat", name: "تافولا مضغوط لحم", desc: "ربع كيلو لحم مع الأرز المبهر وزبادي بالنعناع والدقوس", price: 299.99, type: "meat", portion: "ربع كيلو لحم", img: "meat-madghout.webp" },
+      { id: "mad-orig-half", name: "مضغوط أوريجنال (نصف)", desc: "نصف دجاجة مع الأرز المبهر وزبادي بالنعناع والدقوس", price: 234.99, type: "chicken-half", portion: "نصف دجاجة", img: "chicken-orig-half.webp" },
+      { id: "mad-orig-qtr", name: "مضغوط أوريجنال (ربع)", desc: "ربع دجاجة مع الأرز المبهر وزبادي بالنعناع والدقوس", price: 130.99, type: "chicken-qtr", portion: "ربع دجاجة", img: "chicken-orig-qtr.webp" },
+      { id: "mad-tand-half", name: "مضغوط تندوري (نصف)", desc: "نصف دجاجة بتتبيلة التندوري مع الأرز المبهر والدقوس", price: 244.99, type: "tandoori-half", portion: "نصف تندوري", img: "chicken-tandoori-half.webp" },
+      { id: "mad-tand-qtr", name: "مضغوط تندوري (ربع)", desc: "ربع دجاجة بتتبيلة التندوري مع الأرز المبهر والدقوس", price: 135.99, type: "tandoori-qtr", portion: "ربع تندوري", img: "chicken-tandoori-half.webp", scale: 0.78 },
+      { id: "kabsa-meat", name: "نفر كبسة لحم بلدي", desc: "ربع كيلو لحم بلدي مع أرز الكبسة والدقوس وزبادي نعناع", price: 329.99, type: "meat", portion: "نفر كبسة", img: "meat-madghout.webp" },
+      { id: "grill-half", name: "دجاج مشوي (نصف)", desc: "نصف دجاجة مشوية مع الأرز المبهر وطحينة أو ثومية", price: 229.99, type: "chicken-half", portion: "نصف مشوي", img: "chicken-grilled-half.webp" },
+      { id: "grill-qtr", name: "دجاج مشوي (ربع)", desc: "ربع دجاجة مشوية مع الأرز المبهر وطحينة أو ثومية", price: 124.99, type: "chicken-qtr", portion: "ربع مشوي", img: "chicken-grilled-half.webp", scale: 0.78 },
+      { id: "mix-grill", name: "وجبة ميكس جريل", desc: "ربع دجاجة مشوية + 2 كفتة + 2 كباب تركي + أرز", price: 274.99, type: "mix", portion: "ميكس جريل", img: "piece-kofta.webp", extraImgs: ["chicken-orig-qtr.webp", "piece-kebab.webp"] },
+      { id: "super-mix", name: "سوبر مكس مشاوي", desc: "2 كفتة + 2 شيش + 2 بقلاوة مع أرز بسمتي مبهر", price: 234.99, type: "mix", portion: "سوبر مكس", img: "piece-kofta.webp", extraImgs: ["piece-shish.webp", "piece-tarb.webp"] },
+      { id: "kofta-meal", name: "وجبة كفتة تافولا", desc: "4 قطع كفتة مشوية مع الأرز المبهر والطحينة والدقوس", price: 184.99, type: "kofta", portion: "4 كفتة", img: "piece-kofta.webp" },
+      { id: "shish-meal", name: "وجبة شيش طاووق", desc: "5 قطع شيش طاووق مع الأرز البسمتي والثومية والدقوس", price: 184.99, type: "shish", portion: "5 شيش", img: "piece-shish.webp" },
+    ];
+
+    // ── 3. GRILLS BY WEIGHT & FAMILY TRAYS DATA ──
+    const GRILL_PIECES = [
+      { id: "kofta-q", name: "ربع كفتة مشوية", price: 225, grams: 250, serves: 1.5, img: "piece-kofta.webp" },
+      { id: "tarb-q", name: "ربع طرب تافولا", price: 250, grams: 250, serves: 1.5, img: "piece-tarb.webp" },
+      { id: "kebab-q", name: "ربع كباب فلتو", price: 275, grams: 250, serves: 1.5, img: "piece-kebab.webp" },
+      { id: "shish-q", name: "ربع شيش طاووق", price: 135, grams: 250, serves: 1.5, img: "piece-shish.webp" },
+      { id: "mix-q", name: "ربع مشكل مشوي", price: 240, grams: 250, serves: 1.5, img: "piece-kebab.webp" },
+      { id: "mix-h", name: "نصف مشكل مشوي", price: 450, grams: 500, serves: 3, img: "piece-kofta.webp" },
+      { id: "mix-k", name: "كيلو مشكل مشوي", price: 850, grams: 1000, serves: 6, img: "chicken-grilled-half.webp" },
+      { id: "p-kofta", name: "قطعة كفتة مختارة", price: 25, grams: 65, serves: 0.4, img: "piece-kofta.webp" },
+      { id: "p-kebab", name: "قطعة كباب فلتو", price: 35, grams: 65, serves: 0.4, img: "piece-kebab.webp" },
+      { id: "p-shish", name: "قطعة شيش طاووق", price: 22, grams: 60, serves: 0.3, img: "piece-shish.webp" },
+      { id: "rice-plate", name: "طبق أرز بسمتي", price: 45, grams: 300, serves: 1, img: "plate-rice.webp" },
+      { id: "hawawshi", name: "رغيف حواوشي", price: 59.99, grams: 200, serves: 1, img: "piece-hawawshi.webp" },
+    ];
+    const GRILL_TRAYS = [
+      { id: "tray-elya", name: "صنية العلية مضغوط", price: 700, grams: 1600, serves: 4, note: "نص مضغوط أوريجنال + نص تندوري + طلب مضغوط لحم + أرز وسلطات", imgs: ["plate-rice.webp", "chicken-orig-half.webp", "chicken-tandoori-half.webp", "meat-madghout.webp"] },
+      { id: "tray-damar", name: "صنية الدمار مشويات", price: 650, grams: 1500, serves: 4, note: "نص دجاج مشوي + ربع كفتة + ربع شيش + 2 حواوشي + أرز وعيش وسلطات", imgs: ["plate-rice.webp", "chicken-grilled-half.webp", "piece-kofta.webp", "piece-shish.webp", "piece-hawawshi.webp"] },
+      { id: "tray-tavola10", name: "صنية تافولا 10 أفراد", price: 1200, grams: 3500, serves: 10, note: "فرخة كاملة + كفتة + 4 كباب + 10 شيش + 2 حواوشي + 2 كيلو رز + 10 عيش", imgs: ["plate-rice.webp", "chicken-grilled-half.webp", "piece-kofta.webp", "piece-kebab.webp", "piece-shish.webp", "piece-tarb.webp", "piece-hawawshi.webp"] },
+    ];
+
+    // ── 4. CREPES & SANDWICHES DATA ──
+    const CREPE_ITEMS = [
+      { id: "cr-cheesy", name: "كريب تشيزي كريسبي", triPrice: 139.99, rollPrice: 179.99, note: "قطع دجاج كريسبي مع جبن سايح وصوصات", img: "crepe-triangle.webp" },
+      { id: "cr-fajita", name: "كريب تشكن فاهيتا", triPrice: 139.99, rollPrice: 179.99, note: "فاهيتا فراخ متبلة مع فلفل ألوان", img: "topping-fajita.webp" },
+      { id: "cr-zinger", name: "كريب هوت زنجر", triPrice: 159.99, rollPrice: 199.99, note: "زنجر حار مقرمش مع هالبينو وصوص", img: "topping-crispy.webp" },
+      { id: "cr-smoked", name: "كريب سموكد أند تشكن", triPrice: 159.99, rollPrice: 199.99, note: "فراخ مشوية مع تركي مدخن وصوص رانش", img: "layer-smoked-turkey.webp" },
+      { id: "cr-meat", name: "كريب سوبر لحم تافولا", triPrice: 174.99, rollPrice: 214.99, note: "ميكس لحوم تافولا مع صوصات وجبنة", img: "layer-pastrami.webp" },
+      { id: "cr-shrimp", name: "كريب جمبري", triPrice: 249.99, rollPrice: 289.99, note: "جمبري متبل ومقرمش بصوص تافولا", img: "topping-shrimp.webp" },
+      { id: "cr-shish", name: "كريب شيش طاووق", triPrice: 139.99, rollPrice: 179.99, note: "قطع شيش طاووق مشوية على الفحم", img: "piece-shish.webp" },
+      { id: "cr-fries", name: "كريب بطاطس فرايز", triPrice: 89.99, rollPrice: 129.99, note: "بطاطس مقرمشة مع كاتشب ومايونيز وجبنة", img: "side-fries.webp" },
+      { id: "sw-hawawshi", name: "ساندوتش حواوشي", triPrice: 59.99, rollPrice: 59.99, isSandwich: true, note: "حواوشي لحم بلدي على الفحم", img: "piece-hawawshi.webp" },
+      { id: "sw-kofta", name: "ساندوتش كفتة / طرب", triPrice: 89.99, rollPrice: 89.99, isSandwich: true, note: "ساندوتش مشويات تافولا مع طحينة", img: "mix-box.webp" },
+      { id: "box-4", name: "مكس بوكس 4 سندوتشات", triPrice: 239.99, rollPrice: 239.99, isSandwich: true, note: "1 كفتة + 1 شيش + 1 بقلاوة + 1 حواوشي", img: "mix-box.webp" },
+      { id: "box-8", name: "مكس بوكس 8 سندوتشات", triPrice: 424.99, rollPrice: 424.99, isSandwich: true, note: "2 كفتة + 2 شيش + 2 بقلاوة + 2 حواوشي", img: "mix-box.webp" },
+    ];
+    const CREPE_EXTRAS = [
+      { id: "ex-turkey", name: "سموكد تركي", price: 29, img: "layer-smoked-turkey.webp" },
+      { id: "ex-beef", name: "بسطرمة / بيف", price: 29, img: "layer-pastrami.webp" },
+      { id: "ex-jalapeno", name: "هالبينو", price: 17.99, img: "layer-jalapeno.webp" },
+      { id: "ex-cheddar", name: "موتزاريلا / شيدر", price: 14.99, img: "layer-extra-cheese.webp" },
+    ];
+
+    // ── 5. RIZO, PASTA & SIDES DATA ──
+    const BOWL_ITEMS = [
+      { id: "rizo-crispy", name: "ريزو كرسبي", price: 109.99, kind: "rizo", note: "أرز ريزو مبهر مع قطع دجاج كريسبي وصوص باربيكيو", baseImg: "bowl-rizo-base.webp", topImg: "topping-crispy.webp" },
+      { id: "rizo-fajita", name: "ريزو فاهيتا", price: 114.99, kind: "rizo", note: "أرز ريزو مع شرائح فاهيتا فراخ وفلفل ألوان", baseImg: "bowl-rizo-base.webp", topImg: "topping-fajita.webp" },
+      { id: "rizo-shrimp", name: "ريزو جمبري", price: 189.99, kind: "rizo", note: "أرز ريزو مع جمبري مقرمش وصوص خاص", baseImg: "bowl-rizo-base.webp", topImg: "topping-shrimp.webp" },
+      { id: "pasta-neg", name: "باستا نجرسكو", price: 184.99, kind: "pasta", note: "مكرونة بالوايت صوص والفراخ وجبنة موتزاريلا E.X CHEESE", baseImg: "bowl-pasta-base.webp", topImg: "layer-extra-cheese.webp" },
+      { id: "pasta-alf", name: "باستا ألفريدو", price: 189.99, kind: "pasta", note: "مكرونة ألفريدو كريمي مع مشروم وفراخ E.X CHEESE", baseImg: "bowl-pasta-base.webp", topImg: "layer-extra-cheese.webp" },
+      { id: "pasta-sup", name: "سوبر سوبريم باستا", price: 214.99, kind: "pasta", note: "ميكس لحوم وفراخ وزيتون مع موتزاريلا سايحة E.X CHEESE", baseImg: "bowl-pasta-base.webp", topImg: "layer-extra-cheese.webp" },
+      { id: "pasta-crunch", name: "باستا تشكن كرانشي", price: 184.99, kind: "pasta", note: "باستا بالجبنة مع قطع دجاج كرانشي مقرمش", baseImg: "bowl-pasta-base.webp", topImg: "topping-crispy.webp" },
+      { id: "pasta-tav", name: "تافولا باستا", price: 189.99, kind: "pasta", note: "خلطة تافولا السرية مع إكسترا جبنة", baseImg: "bowl-pasta-base.webp", topImg: "layer-extra-cheese.webp" },
+    ];
+    const SIDES_ADDONS = [
+      { id: "fries", name: "فرينش فرايز", price: 45.90, img: "side-fries.webp" },
+      { id: "cheese-fries", name: "تشيز فرايز", price: 55.99, img: "side-cheese-fries.webp" },
+      { id: "onion-rings", name: "حلقات بصل (5 قطع)", price: 30, img: "side-onion-rings.webp" },
+      { id: "mozz-sticks", name: "موتزاريلا ستيكس (4)", price: 30.90, img: "side-mozzarella-sticks.webp" },
+      { id: "pepsi", name: "بيبسي كانز", price: 24, img: "side-pepsi.webp" },
+    ];
+
+    // ── GLOBAL APPLICATION STATE ──
+    const state = {
+      mode: "burger",
+      orderNo: 42,
+      cart: [],
+      burger: {
+        nextKey: 10,
+        presetName: null,
+        pieces: [
+          { key: 1, id: "beef", delay: 180 },
+          { key: 2, id: "cheese", delay: 340 },
+        ],
+        combo: false,
+        crowned: false,
+      },
+      madghout: {
+        selectedId: "mad-orig-half",
+        sauce: "طحينة ودقوس",
+        swapBreast: false,
+        combo: false,
+      },
+      grills: {
+        activeTrayId: null,
+        items: ["kofta-q", "shish-q"],
+      },
+      crepe: {
+        selectedId: "cr-cheesy",
+        shape: "triangle",
+        addCone: false,
+        extras: [],
+      },
+      bowls: {
+        selectedId: "rizo-crispy",
+        extraCheese: true,
+        sides: [],
+      },
+    };
+
+    const egp = (n) => `${Number(n).toFixed(2)} ج.م`;
+    const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // ── ANIMATED ROLLING COUNTERS (ease-out cubic) ──
+    const counterStore = {};
+    function animateCounter(key, targetValue, formatter, el, duration = 340) {
+      if (!el) return;
+      const prev = counterStore[key];
+      if (prev && prev.raf) cancelAnimationFrame(prev.raf);
+
+      const startValue = prev && typeof prev.current === "number" ? prev.current : targetValue;
+      if (prefersReducedMotion() || Math.abs(targetValue - startValue) < 0.001) {
+        counterStore[key] = { current: targetValue, raf: null };
+        formatter(el, targetValue);
+        return;
+      }
+
+      const startTime = performance.now();
+      const step = (now) => {
+        const t = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const val = startValue + (targetValue - startValue) * eased;
+        counterStore[key].current = val;
+        formatter(el, val);
+        if (t < 1) {
+          counterStore[key].raf = requestAnimationFrame(step);
+        } else {
+          counterStore[key].current = targetValue;
+          counterStore[key].raf = null;
+          formatter(el, targetValue);
+        }
+      };
+      counterStore[key] = { current: startValue, raf: requestAnimationFrame(step) };
+    }
+
+    function formatGramsMetric(g) {
+      return g >= 1000 ? `${(g / 1000).toFixed(2)} كجم` : `${Math.round(g)} جم`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("opacity-0", "translate-y-[-10px]");
+      t.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        t.classList.add("opacity-0", "translate-y-[-10px]");
+        t.classList.remove("opacity-100", "translate-y-0");
+      }, 2200);
+    }
+
+    function setLastNote(title, body) {
+      document.getElementById("last-label").textContent = title;
+      document.getElementById("last-note").textContent = body;
+    }
+
+    function arrangeBurger(pieces) {
+      let top = BUN.bottom.ratio * BUN.bottom.rise;
+      const at = pieces.map((p) => {
+        const d = BURGER_BY_ID[p.id];
+        const h = d.w * d.ratio;
+        const bottom = top - d.sink * h;
+        if (!p.leaving) top += d.rise * h;
+        return bottom;
+      });
+      return { at, top };
+    }
+
+    function thudStack(strength = 1) {
+      if (prefersReducedMotion()) return;
+      const el = document.getElementById("burger-stack-el");
+      if (!el || !el.animate) return;
+      el.animate(
+        [
+          { transform: "scale(1, 1)" },
+          { transform: `scale(${1 + 0.025 * strength}, ${1 - 0.05 * strength})`, offset: 0.35 },
+          { transform: `scale(${1 - 0.008 * strength}, ${1 + 0.015 * strength})`, offset: 0.7 },
+          { transform: "scale(1, 1)" },
+        ],
+        { duration: 340, easing: "ease-out" }
+      );
+    }
+
+    function getDraftSummary() {
+      if (state.mode === "burger") {
+        const live = state.burger.pieces.filter(p => !p.leaving);
+        const { top } = arrangeBurger(state.burger.pieces);
+        const cmNum = (top + TOP_H * 0.93) * BUN_CM;
+        const grouped = [];
+        for (const p of live) {
+          const d = BURGER_BY_ID[p.id];
+          const found = grouped.find(g => g.id === p.id);
+          if (found) found.qty++;
+          else grouped.push({ id: d.id, name: d.name, qty: 1, price: d.price });
+        }
+        const lines = [{ label: BUN.name, price: BUN.price }];
+        grouped.forEach(g => {
+          lines.push({
+            label: g.qty > 1 ? `${g.name} ×${g.qty}` : g.name,
+            price: g.qty * g.price,
+            removeBurgerId: g.id,
+          });
+        });
+        if (state.burger.combo) {
+          lines.push({ label: "كومبو (بطاطس + مشروب)", price: 69.99 });
+        }
+        const rawTotal = lines.reduce((s, l) => s + l.price, 0);
+        return {
+          title: state.burger.presetName || `برجر تافولا مخصص (${live.length} طبقات)`,
+          metric: `${cmNum.toFixed(1)} سم`,
+          metricNum: cmNum,
+          metricKind: "cm",
+          lines,
+          total: live.length === 0 ? 0 : rawTotal,
+          canAdd: live.length > 0,
+        };
+      }
+
+      if (state.mode === "madghout") {
+        const item = MADGHOUT_ITEMS.find(i => i.id === state.madghout.selectedId) || MADGHOUT_ITEMS[0];
+        const lines = [
+          { label: item.name, price: item.price },
+          { label: `صوص: ${state.madghout.sauce}`, price: 0 },
+        ];
+        if (state.madghout.swapBreast) lines.push({ label: "تحويل من ورك إلى صدر", price: 14.99 });
+        if (state.madghout.combo) lines.push({ label: "كومبو (بطاطس + مشروب)", price: 69.99 });
+        const total = lines.reduce((s, l) => s + l.price, 0);
+        return { title: item.name, metric: item.portion, lines, total, canAdd: true };
+      }
+
+      if (state.mode === "grills") {
+        if (state.grills.activeTrayId) {
+          const tray = GRILL_TRAYS.find(t => t.id === state.grills.activeTrayId);
+          return {
+            title: tray.name,
+            metric: `${(tray.grams / 1000).toFixed(1)} كجم · ${tray.serves} أفراد`,
+            metricNum: tray.grams,
+            serves: tray.serves,
+            metricKind: "grams",
+            lines: [
+              { label: tray.name, price: tray.price },
+              { label: "شامل العيش والسلطات والدقوس", price: 0 },
+            ],
+            total: tray.price,
+            canAdd: true,
+          };
+        }
+        const counts = {};
+        let grams = 0;
+        let serves = 0;
+        state.grills.items.forEach(id => {
+          counts[id] = (counts[id] || 0) + 1;
+          const p = GRILL_PIECES.find(x => x.id === id);
+          if (p) { grams += p.grams; serves += p.serves; }
+        });
+        const lines = Object.entries(counts).map(([id, qty]) => {
+          const p = GRILL_PIECES.find(x => x.id === id);
+          return {
+            label: qty > 1 ? `${p.name} ×${qty}` : p.name,
+            price: p.price * qty,
+            removeGrillId: id,
+          };
+        });
+        const total = lines.reduce((s, l) => s + l.price, 0);
+        const approxServes = grams === 0 ? 0 : Math.max(1, Math.round(serves));
+        return {
+          title: `صنية مشويات مخصصة (${approxServes} أفراد)`,
+          metric: formatGramsMetric(grams),
+          metricNum: grams,
+          serves: approxServes,
+          metricKind: "grams",
+          lines,
+          total,
+          canAdd: lines.length > 0,
+        };
+      }
+
+      if (state.mode === "crepe") {
+        const item = CREPE_ITEMS.find(c => c.id === state.crepe.selectedId) || CREPE_ITEMS[0];
+        const basePrice = item.isSandwich ? item.triPrice : (state.crepe.shape === "roll" ? item.rollPrice : item.triPrice);
+        const shapeLabel = item.isSandwich ? "" : (state.crepe.shape === "roll" ? " (رول)" : " (مثلث)");
+        const lines = [{ label: `${item.name}${shapeLabel}`, price: basePrice }];
+        if (!item.isSandwich && state.crepe.shape !== "roll" && state.crepe.addCone) {
+          lines.push({ label: "إضافة كونو مقرمش", price: 25 });
+        }
+        state.crepe.extras.forEach(exId => {
+          const ex = CREPE_EXTRAS.find(e => e.id === exId);
+          if (ex) lines.push({ label: `إضافة: ${ex.name}`, price: ex.price });
+        });
+        const total = lines.reduce((s, l) => s + l.price, 0);
+        return {
+          title: `${item.name}${shapeLabel}`,
+          metric: item.isSandwich ? "ساندوتش / بوكس" : (state.crepe.shape === "roll" ? "رول" : "مثلث"),
+          lines,
+          total,
+          canAdd: true,
+        };
+      }
+
+      const bowl = BOWL_ITEMS.find(b => b.id === state.bowls.selectedId) || BOWL_ITEMS[0];
+      const lines = [{ label: bowl.name, price: bowl.price }];
+      if (bowl.kind === "pasta" && state.bowls.extraCheese) {
+        lines.push({ label: "موتزاريلا E.X CHEESE (مشمولة)", price: 0 });
+      }
+      state.bowls.sides.forEach(sId => {
+        const s = SIDES_ADDONS.find(x => x.id === sId);
+        if (s) lines.push({ label: s.name, price: s.price });
+      });
+      const total = lines.reduce((s, l) => s + l.price, 0);
+      return {
+        title: bowl.name,
+        metric: bowl.kind === "rizo" ? "بولة ريزو" : "طاجن باستا",
+        lines,
+        total,
+        canAdd: true,
+      };
+    }
+
+    function renderReceipt() {
+      const draft = getDraftSummary();
+      document.getElementById("order-number").textContent = String(state.orderNo).padStart(3, "0");
+      document.getElementById("receipt-draft-title").textContent = `قيد التجهيز: ${draft.title}`;
+
+      const metricEl = document.getElementById("receipt-draft-metric");
+      if (draft.metricKind === "cm") {
+        animateCounter("receipt-cm", draft.metricNum, (el, v) => {
+          el.textContent = `${v.toFixed(1)} سم`;
+        }, metricEl, 320);
+      } else if (draft.metricKind === "grams") {
+        animateCounter("receipt-grams", draft.metricNum, (el, v) => {
+          el.textContent = draft.serves && state.grills.activeTrayId
+            ? `${formatGramsMetric(v)} · ${draft.serves} أفراد`
+            : formatGramsMetric(v);
+        }, metricEl, 320);
+      } else {
+        metricEl.textContent = draft.metric;
+      }
+
+      animateCounter("draft-total", draft.total, (el, v) => {
+        el.textContent = egp(v);
+      }, document.getElementById("receipt-draft-total"), 340);
+
+      const draftUl = document.getElementById("receipt-draft-lines");
+      if (draft.lines.length === 0) {
+        draftUl.innerHTML = `<li class="text-[#17201b]/50 text-[11px]">اختر مكونات من الصينية تحت...</li>`;
+      } else {
+        draftUl.innerHTML = draft.lines.map(l => `
+          <li class="flex items-center justify-between gap-2">
+            <span class="truncate">${l.label}</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${l.removeBurgerId ? `<button type="button" onclick="removeBurgerById('${l.removeBurgerId}')" class="w-4 h-4 rounded-full border border-[#17201b]/30 text-[10px] leading-none hover:bg-[#17201b] hover:text-[#f6efdf]">−</button>` : ""}
+              ${l.removeGrillId ? `<button type="button" onclick="removeGrillById('${l.removeGrillId}')" class="w-4 h-4 rounded-full border border-[#17201b]/30 text-[10px] leading-none hover:bg-[#17201b] hover:text-[#f6efdf]">−</button>` : ""}
+              <b class="font-mono-num font-semibold">${l.price > 0 ? l.price.toFixed(2) : "مجاني"}</b>
+            </div>
+          </li>
+        `).join("");
+      }
+
+      const cartUl = document.getElementById("receipt-cart-lines");
+      document.getElementById("cart-count").textContent = state.cart.length;
+      document.getElementById("btn-clear-cart").classList.toggle("hidden", state.cart.length === 0);
+
+      if (state.cart.length === 0) {
+        cartUl.innerHTML = `<li class="text-[11px] text-[#17201b]/50">لسه مفيش أصناف مؤكدة. اضغط "أضف للطلب" لجمع أكثر من وجبة.</li>`;
+      } else {
+        cartUl.innerHTML = state.cart.map((c, idx) => `
+          <li class="flex items-center justify-between gap-2 bg-[#17201b]/5 px-2 py-1.5 rounded-lg">
+            <div class="min-w-0">
+              <span class="block font-bold truncate">${c.title}</span>
+              <span class="block text-[10px] text-[#17201b]/60 truncate">${c.details}</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <b class="font-mono-num text-xs">${c.total.toFixed(2)}</b>
+              <button type="button" onclick="removeCartItem(${idx})" aria-label="حذف" class="w-4 h-4 rounded-full bg-[#e5432d]/15 text-[#e5432d] text-[10px] font-bold hover:bg-[#e5432d] hover:text-white">✕</button>
+            </div>
+          </li>
+        `).join("");
+      }
+
+      const cartTotal = state.cart.reduce((s, c) => s + c.total, 0);
+      const grandTotal = cartTotal + draft.total;
+
+      animateCounter("grand-total", grandTotal, (el, v) => {
+        el.innerHTML = `${v.toFixed(2)} <span class="text-xs font-sans">ج.م</span>`;
+      }, document.getElementById("receipt-grand-total"), 380);
+
+      animateCounter("mobile-total", grandTotal, (el, v) => {
+        el.textContent = egp(v);
+      }, document.getElementById("mobile-grand-total"), 380);
+
+      document.getElementById("btn-primary-action").disabled = !draft.canAdd;
+    }
+
+    function renderAll() {
+      renderModeTabs();
+      renderCopyAndPresets();
+      renderStage();
+      renderControls();
+      renderTray();
+      renderReceipt();
+    }
+
+    function renderModeTabs() {
+      document.querySelectorAll(".mode-tab").forEach(btn => {
+        const active = btn.dataset.mode === state.mode;
+        btn.className = active
+          ? "mode-tab shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold border transition bg-[#f5b82e] text-[#17201b] border-[#f5b82e] shadow-md"
+          : "mode-tab shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold border border-[#f6efdf]/15 bg-[#f6efdf]/5 text-[#f6efdf] hover:bg-[#f6efdf]/10 transition";
+        if (active && window.innerWidth < 1024) {
+          btn.scrollIntoView({ inline: "center", behavior: "smooth", block: "nearest" });
+        }
+      });
+    }
+
+    function renderCopyAndPresets() {
+      const eyebrow = document.getElementById("copy-eyebrow");
+      const title = document.getElementById("copy-title");
+      const sub = document.getElementById("copy-sub");
+      const presetsHeading = document.getElementById("presets-heading");
+      const presetsList = document.getElementById("presets-list");
+      const primaryText = document.getElementById("btn-primary-text");
+
+      if (state.mode === "burger") {
+        eyebrow.textContent = "برجر مشوي على الفحم · صمّمه بطريقتك";
+        title.innerHTML = `ابنيها <span class="font-serif-ar font-normal text-[#f5b82e]">على مزاجك.</span>`;
+        sub.textContent = "اختار الطبقات من الصينية تحت، أو اختار برجر جاهز من منيو تافولا وعدّل عليه بضغطة.";
+        presetsHeading.textContent = "برجر تافولا الجاهز (اضغط للتطبيق)";
+        primaryText.textContent = state.burger.crowned ? "تم التثبيت! أضف برجر آخر +" : "ثبّت البرجر وأضف للطلب ↓";
+        presetsList.innerHTML = BURGER_PRESETS.map((p, i) => `
+          <button type="button" onclick="applyBurgerPreset(${i})" class="text-right p-2 rounded-xl ${state.burger.presetName === p.name ? 'bg-[#f5b82e]/20 border-[#f5b82e]' : 'bg-[#f6efdf]/5 border-[#f6efdf]/10'} hover:bg-[#f6efdf]/12 border transition flex items-center justify-between gap-2">
+            <span class="text-xs font-bold truncate">${p.name}</span>
+            <span class="font-mono-num text-[11px] text-[#f5b82e] shrink-0">${p.price} ج.م</span>
+          </button>
+        `).join("");
+      } else if (state.mode === "madghout") {
+        eyebrow.textContent = "مضغوط تافولا الأصلي · وجبات مشوي";
+        title.innerHTML = `بوكس <span class="font-serif-ar font-normal text-[#f5b82e]">المضغوط.</span>`;
+        sub.textContent = "أرز بسمتي مبهر مع دجاج مضغوط أو لحم بلدي أو مشويات، مع إمكانية تحويل الورك لصدر وإضافة كومبو.";
+        presetsHeading.textContent = "أشهر الوجبات (اضغط للاختيار)";
+        primaryText.textContent = "أضف بوكس الوجبة للطلب +";
+        presetsList.innerHTML = MADGHOUT_ITEMS.slice(0, 6).map(m => `
+          <button type="button" onclick="selectMadghout('${m.id}')" class="text-right p-2 rounded-xl ${state.madghout.selectedId === m.id ? 'bg-[#f5b82e]/20 border-[#f5b82e]' : 'bg-[#f6efdf]/5 border-[#f6efdf]/10'} hover:bg-[#f6efdf]/12 border transition flex items-center justify-between gap-2">
+            <span class="flex items-center gap-2 min-w-0">
+              <img src="${imgUrl(m.img)}" alt="" class="w-7 h-7 object-contain shrink-0" />
+              <span class="text-xs font-bold truncate">${m.name}</span>
+            </span>
+            <span class="font-mono-num text-[11px] text-[#f5b82e] shrink-0">${m.price} ج.م</span>
+          </button>
+        `).join("");
+      } else if (state.mode === "grills") {
+        eyebrow.textContent = "مشويات بالوزن · صواني العيلة والصحبة";
+        title.innerHTML = `صنية <span class="font-serif-ar font-normal text-[#f5b82e]">المشويات.</span>`;
+        sub.textContent = "كوّن صينيتك بالربع والنص والكيلو أو بالقطعة، وتابع الوزن وعدد الأفراد لحظياً على الميزان.";
+        presetsHeading.textContent = "صواني تافولا الجاهزة (للعيلة)";
+        primaryText.textContent = "أضف الصنية للطلب +";
+        presetsList.innerHTML = GRILL_TRAYS.map(t => `
+          <button type="button" onclick="selectGrillTray('${t.id}')" class="text-right p-2 rounded-xl ${state.grills.activeTrayId === t.id ? 'bg-[#f5b82e]/20 border-[#f5b82e]' : 'bg-[#f6efdf]/5 border-[#f6efdf]/10'} hover:bg-[#f6efdf]/12 border transition flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <span class="block text-xs font-bold truncate">👑 ${t.name}</span>
+              <span class="block text-[10px] text-[#f6efdf]/60 truncate">تكفي ${t.serves} أفراد</span>
+            </div>
+            <span class="font-mono-num text-[11px] text-[#f5b82e] shrink-0">${t.price} ج.م</span>
+          </button>
+        `).join("");
+      } else if (state.mode === "crepe") {
+        eyebrow.textContent = "كريب مثلث أو رول · سندوتشات ومكس بوكس";
+        title.innerHTML = `كريب <span class="font-serif-ar font-normal text-[#f5b82e]">تافولا.</span>`;
+        sub.textContent = "اختار الحشوة، بدّل بين المثلث والرول، وزوّد كونو مقرمش بـ 25 ج.م أو إضافاتك المفضلة.";
+        presetsHeading.textContent = "مكس بوكس وسندوتشات";
+        primaryText.textContent = "أضف الكريب للطلب +";
+        presetsList.innerHTML = CREPE_ITEMS.filter(c => c.isSandwich).map(c => `
+          <button type="button" onclick="selectCrepe('${c.id}')" class="text-right p-2 rounded-xl ${state.crepe.selectedId === c.id ? 'bg-[#f5b82e]/20 border-[#f5b82e]' : 'bg-[#f6efdf]/5 border-[#f6efdf]/10'} hover:bg-[#f6efdf]/12 border transition flex items-center justify-between gap-2">
+            <span class="flex items-center gap-2 min-w-0">
+              <img src="${imgUrl(c.img)}" alt="" class="w-7 h-7 object-contain shrink-0" />
+              <span class="text-xs font-bold truncate">${c.name}</span>
+            </span>
+            <span class="font-mono-num text-[11px] text-[#f5b82e] shrink-0">${c.triPrice} ج.م</span>
+          </button>
+        `).join("");
+      } else {
+        eyebrow.textContent = "أطباق الريزو · باستا E.X CHEESE · مقبلات";
+        title.innerHTML = `ريزو <span class="font-serif-ar font-normal text-[#f5b82e]">وباستا.</span>`;
+        sub.textContent = "أطباق الريزو المبهر والباستا الغرقانة جبنة سايحة، مع مقبلات تافولا والمشروبات.";
+        presetsHeading.textContent = "أطباق الباستا (E.X CHEESE)";
+        primaryText.textContent = "أضف الطبق والمقبلات للطلب +";
+        presetsList.innerHTML = BOWL_ITEMS.filter(b => b.kind === "pasta").map(b => `
+          <button type="button" onclick="selectBowl('${b.id}')" class="text-right p-2 rounded-xl ${state.bowls.selectedId === b.id ? 'bg-[#f5b82e]/20 border-[#f5b82e]' : 'bg-[#f6efdf]/5 border-[#f6efdf]/10'} hover:bg-[#f6efdf]/12 border transition flex items-center justify-between gap-2">
+            <span class="flex items-center gap-2 min-w-0">
+              <img src="${imgUrl(b.baseImg)}" alt="" class="w-7 h-7 object-contain shrink-0" />
+              <span class="text-xs font-bold truncate">${b.name}</span>
+            </span>
+            <span class="font-mono-num text-[11px] text-[#f5b82e] shrink-0">${b.price} ج.م</span>
+          </button>
+        `).join("");
+      }
+    }
+
+    // ── BURGER KEYED RECONCILIATION (True Tall-Order Physics) ──
+    function syncBurgerStage(canvas) {
+      const { at, top } = arrangeBurger(state.burger.pieces);
+      const lidAt = state.burger.crowned ? top - BUN.top.sink * TOP_H : top + LID_GAP;
+      const height = top + TOP_H * 0.93;
+      const stage = document.getElementById("visual-stage");
+      const rulerVal = document.getElementById("ruler-value");
+
+      stage.style.setProperty("--H", (top + LID_GAP + TOP_H + 0.34).toFixed(3));
+      stage.style.setProperty("--top", height.toFixed(3));
+      animateCounter("ruler-cm", height * BUN_CM, (el, v) => {
+        el.textContent = `${v.toFixed(1)} سم`;
+      }, rulerVal, 320);
+
+      let stackEl = document.getElementById("burger-stack-el");
+      if (!stackEl) {
+        canvas.innerHTML = `
+          <div class="to-stack" id="burger-stack-el">
+            <div class="to-piece to-bun" style="--w:${BUN.bottom.w};--b:0;--z:0;">
+              <img src="${imgUrl(BUN.bottom.img, false)}" alt="خبز سفلي" draggable="false" />
+            </div>
+            <div class="to-piece to-lid" id="burger-lid-el" style="--w:${BUN.top.w};--b:${lidAt.toFixed(4)};--z:60;">
+              <img src="${imgUrl(BUN.top.img, false)}" alt="خبز علوي" draggable="false" />
+              <span class="to-pick"><i></i></span>
+            </div>
+          </div>
+          <div id="burger-combo-el" class="pointer-events-none"></div>
+        `;
+        stackEl = document.getElementById("burger-stack-el");
+      }
+
+      const lidEl = document.getElementById("burger-lid-el");
+      lidEl.style.setProperty("--b", lidAt.toFixed(4));
+
+      const existingNodes = new Map();
+      stackEl.querySelectorAll("[data-piece-key]").forEach(el => {
+        existingNodes.set(Number(el.dataset.pieceKey), el);
+      });
+
+      const desiredKeys = new Set(state.burger.pieces.map(p => p.key));
+      existingNodes.forEach((el, k) => {
+        if (!desiredKeys.has(k)) el.remove();
+      });
+
+      state.burger.pieces.forEach((p, i) => {
+        const d = BURGER_BY_ID[p.id];
+        const tilt = ((p.key * 37) % 9) - 4;
+        const x = ((((p.key * 53) % 5) - 2) * 0.008).toFixed(3);
+        let btn = existingNodes.get(p.key);
+        if (!btn) {
+          btn = document.createElement("button");
+          btn.type = "button";
+          btn.dataset.pieceKey = String(p.key);
+          btn.className = "to-piece";
+          btn.title = `اضغط لإزالة ${d.name}`;
+          btn.onclick = () => removeBurgerPiece(p.key);
+          btn.innerHTML = `<img src="${imgUrl(d.img, d.local)}" alt="${d.name}" draggable="false" />`;
+          stackEl.insertBefore(btn, lidEl);
+        }
+        btn.classList.toggle("is-leaving", Boolean(p.leaving));
+        btn.style.setProperty("--w", d.w);
+        btn.style.setProperty("--b", at[i].toFixed(4));
+        btn.style.setProperty("--z", i + 1);
+        btn.style.setProperty("--tilt", `${tilt}deg`);
+        btn.style.setProperty("--x", x);
+        btn.style.setProperty("--d", `${p.delay}ms`);
+      });
+
+      const comboHost = document.getElementById("burger-combo-el");
+      if (state.burger.combo && !comboHost.hasChildNodes()) {
+        comboHost.innerHTML = `
+          <img src="${imgUrl('side-fries.webp')}" alt="بطاطس" class="anim-pop absolute bottom-1 right-[4%] sm:right-[7%] w-[21%] max-w-[90px] drop-shadow-[0_14px_16px_rgba(0,0,0,0.48)] pointer-events-none z-20" />
+          <img src="${imgUrl('side-pepsi.webp')}" alt="مشروب" class="anim-pop absolute bottom-1 right-[0%] sm:right-[1%] w-[12%] max-w-[50px] drop-shadow-[0_14px_16px_rgba(0,0,0,0.48)] pointer-events-none z-10" style="animation-delay:70ms;" />
+        `;
+      } else if (!state.burger.combo && comboHost.hasChildNodes()) {
+        comboHost.innerHTML = "";
+      }
+    }
+
+    function renderStage() {
+      const stage = document.getElementById("visual-stage");
+      const canvas = document.getElementById("stage-canvas");
+      const ruler = document.getElementById("stage-ruler");
+
+      stage.classList.toggle("is-crowned", state.mode === "burger" && state.burger.crowned);
+
+      if (state.mode === "burger") {
+        ruler.style.display = "block";
+        syncBurgerStage(canvas);
+        return;
+      }
+
+      stage.style.setProperty("--H", "1.45");
+      stage.style.setProperty("--top", "0.85");
+      ruler.style.display = "none";
+
+      if (state.mode === "madghout") {
+        const item = MADGHOUT_ITEMS.find(i => i.id === state.madghout.selectedId) || MADGHOUT_ITEMS[0];
+        const proteinScale = item.scale || 1;
+        canvas.innerHTML = `
+          <div class="relative w-[316px] sm:w-[390px] aspect-[800/534] flex items-center justify-center mb-3">
+            <img src="${imgUrl('box-base.webp')}" alt="بوكس تافولا" draggable="false"
+              class="w-full h-full object-contain drop-shadow-[0_22px_26px_rgba(0,0,0,0.52)] select-none" />
+
+            ${item.extraImgs ? `
+              <div class="anim-stage-drop absolute left-[43.5%] top-[50%] w-[56%] h-[58%] flex items-center justify-center pointer-events-none z-20">
+                <img src="${imgUrl(item.img)}" alt="" class="w-[46%] drop-shadow-[0_10px_12px_rgba(0,0,0,0.62)] -ml-3 z-10" />
+                <img src="${imgUrl(item.extraImgs[0])}" alt="" class="w-[48%] drop-shadow-[0_12px_14px_rgba(0,0,0,0.62)] z-20" />
+                <img src="${imgUrl(item.extraImgs[1])}" alt="" class="w-[42%] drop-shadow-[0_10px_12px_rgba(0,0,0,0.62)] -mr-3 z-10" />
+              </div>
+            ` : `
+              <img src="${imgUrl(item.img)}" alt="${item.name}" draggable="false"
+                style="width: ${(50 * proteinScale).toFixed(1)}%; max-height: ${(62 * proteinScale).toFixed(1)}%;"
+                class="anim-stage-drop absolute left-[43.5%] top-[50%] object-contain drop-shadow-[0_14px_14px_rgba(0,0,0,0.58)] pointer-events-none z-20" />
+            `}
+
+            <img src="${imgUrl('cup-daqoos.webp')}" alt="دقوس" draggable="false"
+              class="anim-pop absolute right-[4.4%] top-[14%] w-[13.6%] object-contain drop-shadow-[0_6px_8px_rgba(0,0,0,0.45)] pointer-events-none z-20" />
+            <img src="${imgUrl('cup-mint-yogurt.webp')}" alt="${state.madghout.sauce}" draggable="false"
+              style="filter: ${state.madghout.sauce.includes('طحينة') ? 'sepia(0.32) saturate(1.15)' : state.madghout.sauce.includes('ثومية') ? 'brightness(1.04) contrast(0.96)' : 'none'};"
+              class="anim-pop absolute right-[4.4%] bottom-[14%] w-[13.6%] object-contain drop-shadow-[0_6px_8px_rgba(0,0,0,0.45)] pointer-events-none z-20" />
+
+            <div class="absolute -top-4 right-3 bg-[#092119]/95 border border-[#f5b82e]/55 text-[#f5b82e] text-[11px] font-bold px-3 py-1 rounded-full shadow-lg z-30">
+              ${item.portion} ${state.madghout.swapBreast ? "· صدر ✓" : ""}
+            </div>
+
+            ${state.madghout.combo ? `
+              <img src="${imgUrl('side-fries.webp')}" alt="بطاطس" class="anim-pop absolute -bottom-4 -left-2 sm:-left-4 w-[70px] sm:w-[82px] drop-shadow-[0_14px_16px_rgba(0,0,0,0.55)] pointer-events-none z-30" />
+              <img src="${imgUrl('side-pepsi.webp')}" alt="مشروب" class="anim-pop absolute -bottom-4 left-[44px] sm:left-[50px] w-[38px] sm:w-[44px] drop-shadow-[0_14px_16px_rgba(0,0,0,0.55)] pointer-events-none z-20" style="animation-delay:70ms;" />
+            ` : ""}
+          </div>
+        `;
+        return;
+      }
+
+      if (state.mode === "grills") {
+        const draft = getDraftSummary();
+        const activeTray = state.grills.activeTrayId ? GRILL_TRAYS.find(t => t.id === state.grills.activeTrayId) : null;
+        const displayItems = activeTray
+          ? activeTray.imgs.map((img, i) => ({ id: null, name: activeTray.name, img, key: i }))
+          : state.grills.items.map((id, i) => {
+              const p = GRILL_PIECES.find(x => x.id === id) || GRILL_PIECES[0];
+              return { id: p.id, name: p.name, img: p.img, key: i };
+            });
+
+        const hasRiceBed = activeTray && displayItems[0] && displayItems[0].img === "plate-rice.webp";
+        const meatItems = hasRiceBed ? displayItems.slice(1) : displayItems;
+
+        const meatSpots = [
+          { x: 50, y: 31, w: 36, r: -4 },
+          { x: 30, y: 58, w: 33, r: -14 },
+          { x: 70, y: 58, w: 33, r: 12 },
+          { x: 50, y: 74, w: 31, r: 5 },
+          { x: 24, y: 36, w: 28, r: -18 },
+          { x: 76, y: 36, w: 28, r: 16 },
+          { x: 50, y: 50, w: 30, r: 0 },
+        ];
+
+        const customSpots = [
+          { x: 50, y: 50, w: 37, r: 0 },
+          { x: 31, y: 35, w: 33, r: -12 },
+          { x: 69, y: 35, w: 33, r: 12 },
+          { x: 31, y: 66, w: 33, r: 10 },
+          { x: 69, y: 66, w: 33, r: -10 },
+          { x: 50, y: 24, w: 29, r: 4 },
+          { x: 50, y: 76, w: 30, r: -5 },
+          { x: 22, y: 50, w: 27, r: -16 },
+          { x: 78, y: 50, w: 27, r: 16 },
+        ];
+
+        const activeSpots = hasRiceBed ? meatSpots : customSpots;
+
+        canvas.innerHTML = `
+          <div class="relative w-[330px] sm:w-[375px] h-[275px] flex items-center justify-center mb-1">
+            <div class="absolute top-0 left-0 bg-[#092119]/95 border border-[#f5b82e]/55 px-3 py-1.5 rounded-2xl text-center shadow-xl z-30">
+              <span class="block text-[9px] text-[#f6efdf]/70">الميزان</span>
+              <span id="grills-scale-value" class="font-mono-num text-xs font-extrabold text-[#f5b82e] block">${formatGramsMetric(draft.metricNum)}</span>
+              <span class="block text-[9px] text-[#f6efdf]/65">${draft.serves ? `تكفي ${draft.serves} أفراد` : "صنية فارغة"}</span>
+            </div>
+
+            <div class="w-[244px] h-[244px] sm:w-[274px] sm:h-[274px] rounded-full bg-gradient-to-br from-[#e7decb] via-[#b89763] to-[#5c4829] p-2.5 shadow-[0_24px_38px_rgba(0,0,0,0.58)] border border-[#f5b82e]/50 flex items-center justify-center relative">
+              <div class="w-full h-full rounded-full bg-[radial-gradient(circle_at_45%_38%,#332820,#16110e_78%)] border border-[#f5b82e]/25 relative">
+                <div class="absolute inset-2 rounded-full border-2 border-dashed border-[#22c55e]/20 pointer-events-none"></div>
+
+                ${hasRiceBed ? `
+                  <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[68%] h-[68%] pointer-events-none z-[2]">
+                    <img src="${imgUrl('plate-rice.webp')}" alt="أرز بسمتي" draggable="false"
+                      class="anim-pop w-full h-full object-contain drop-shadow-[0_10px_16px_rgba(0,0,0,0.6)]" />
+                  </div>
+                ` : ""}
+
+                ${displayItems.length === 0
+                  ? `<div class="w-full h-full flex items-center justify-center text-xs text-[#f6efdf]/55 text-center px-6">اضغط على المشويات تحت<br/>عشان تملى الصنية 🔥</div>`
+                  : meatItems.slice(0, activeSpots.length).map((it, idx) => {
+                      const sp = activeSpots[idx];
+                      return `
+                        <button type="button" onclick="${it.id ? `removeGrillById('${it.id}')` : ''}"
+                          style="left:${sp.x}%; top:${sp.y}%; width:${sp.w}%; transform:translate(-50%,-50%) rotate(${sp.r}deg); z-index:${idx + 5};"
+                          class="absolute transition hover:scale-110 focus:outline-none bg-transparent border-0 p-0"
+                          title="${it.id ? 'اضغط للحذف: ' + it.name : it.name}">
+                          <img src="${imgUrl(it.img)}" alt="${it.name}" draggable="false"
+                            style="animation-delay:${idx * 55}ms;"
+                            class="anim-pop w-full h-auto object-contain drop-shadow-[0_10px_12px_rgba(0,0,0,0.72)]" />
+                        </button>`;
+                    }).join("")
+                }
+              </div>
+            </div>
+          </div>
+        `;
+
+        const scaleValEl = document.getElementById("grills-scale-value");
+        animateCounter("stage-grams", draft.metricNum, (el, v) => {
+          el.textContent = formatGramsMetric(v);
+        }, scaleValEl, 320);
+        return;
+      }
+
+      if (state.mode === "crepe") {
+        const item = CREPE_ITEMS.find(c => c.id === state.crepe.selectedId) || CREPE_ITEMS[0];
+        const isRoll = state.crepe.shape === "roll";
+        const mainImg = item.isSandwich
+          ? (item.id === "sw-hawawshi" ? "piece-hawawshi.webp" : "mix-box.webp")
+          : (isRoll ? "crepe-roll.webp" : "crepe-triangle.webp");
+
+        const extrasHtml = state.crepe.extras.length > 0 ? `
+          <div class="flex flex-wrap items-center justify-center gap-1.5 mt-2">
+            ${state.crepe.extras.map((exId, idx) => {
+              const ex = CREPE_EXTRAS.find(e => e.id === exId);
+              if (!ex) return "";
+              return `
+                <button type="button" onclick="toggleCrepeExtra('${ex.id}')" title="اضغط لإزالة ${ex.name}"
+                  style="animation-delay:${idx * 50}ms;"
+                  class="anim-pop flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-full bg-[#092119]/90 border border-[#f5b82e]/45 text-[11px] font-bold text-[#f6efdf] shadow-md hover:border-[#e5432d] transition">
+                  <img src="${imgUrl(ex.img)}" alt="${ex.name}" class="w-5 h-5 object-contain" draggable="false" />
+                  <span>${ex.name}</span>
+                </button>`;
+            }).join("")}
+          </div>
+        ` : "";
+
+        canvas.innerHTML = `
+          <div class="relative w-[310px] sm:w-[340px] h-[270px] flex flex-col items-center justify-end pb-1">
+            <div class="relative flex items-center justify-center flex-1 w-full">
+              ${!item.isSandwich && !isRoll ? `
+                <div class="relative w-[224px] sm:w-[242px] aspect-[800/581] flex items-center justify-center">
+                  <img src="${imgUrl(mainImg)}" alt="${item.name}" draggable="false"
+                    class="anim-pop w-full h-full object-contain drop-shadow-[0_22px_24px_rgba(0,0,0,0.52)] z-10" />
+                  ${state.crepe.addCone ? `
+                    <img src="${imgUrl('crepe-cone-top.webp')}" alt="كونو مقرمش" draggable="false"
+                      class="anim-cone-drop absolute -top-[18%] left-1/2 w-[90%] h-auto object-contain drop-shadow-[0_10px_12px_rgba(0,0,0,0.48)] pointer-events-none z-20" />
+                  ` : ""}
+                </div>
+              ` : `
+                <img src="${imgUrl(mainImg)}" alt="${item.name}" draggable="false"
+                  class="anim-pop max-w-[250px] max-h-[185px] object-contain drop-shadow-[0_22px_24px_rgba(0,0,0,0.52)] z-10" />
+              `}
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-1.5 mt-1">
+              <span class="px-3 py-1 rounded-full bg-[#092119]/90 border border-[#f5b82e]/45 text-xs font-bold text-[#f5b82e]">${item.name}</span>
+              ${!item.isSandwich && !isRoll && state.crepe.addCone ? `<span class="anim-pop px-2.5 py-1 rounded-full bg-[#e8531e] text-white text-[11px] font-bold">+ كونو مقرمش</span>` : ""}
+            </div>
+            ${extrasHtml}
+          </div>
+        `;
+        return;
+      }
+
+      const bowl = BOWL_ITEMS.find(b => b.id === state.bowls.selectedId) || BOWL_ITEMS[0];
+      const isCheeseTop = bowl.topImg === "layer-extra-cheese.webp";
+
+      const sideSlots = [
+        "right-0 bottom-2 w-[72px] sm:w-[82px]",
+        "left-0 bottom-2 w-[72px] sm:w-[82px]",
+        "right-1 top-2 w-[62px] sm:w-[68px]",
+        "left-1 top-2 w-[62px] sm:w-[68px]",
+        "right-[18%] -bottom-2 w-[58px] sm:w-[64px]",
+      ];
+
+      canvas.innerHTML = `
+        <div class="relative w-[330px] sm:w-[390px] h-[265px] flex items-center justify-center mb-1">
+          <div class="relative w-[202px] sm:w-[224px] aspect-square flex items-center justify-center">
+            <img src="${imgUrl(bowl.baseImg)}" alt="${bowl.name}" draggable="false"
+              class="w-full h-full object-contain drop-shadow-[0_22px_26px_rgba(0,0,0,0.56)] z-10" />
+
+            ${isCheeseTop ? `
+              <div class="anim-stage-drop absolute left-1/2 top-1/2 w-[72%] h-[72%] rounded-full overflow-hidden pointer-events-none z-20 shadow-inner">
+                <img src="${imgUrl(bowl.topImg)}" alt="جبنة سايحة" draggable="false"
+                  class="w-full h-full object-cover scale-105 opacity-95 drop-shadow-[0_6px_8px_rgba(0,0,0,0.45)]" />
+              </div>
+            ` : `
+              <img src="${imgUrl(bowl.topImg)}" alt="${bowl.name}" draggable="false"
+                class="anim-stage-drop absolute left-1/2 top-1/2 w-[64%] object-contain drop-shadow-[0_10px_12px_rgba(0,0,0,0.54)] pointer-events-none z-20" />
+            `}
+
+            ${bowl.kind === "pasta" ? `
+              <span class="absolute -top-2 right-0 bg-[#e8531e] text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow-lg z-30">🧀 E.X CHEESE</span>
+            ` : ""}
+          </div>
+
+          ${state.bowls.sides.slice(0, 5).map((sId, idx) => {
+            const s = SIDES_ADDONS.find(x => x.id === sId);
+            if (!s) return "";
+            const pos = sideSlots[idx];
+            return `<img src="${imgUrl(s.img)}" alt="${s.name}" style="animation-delay:${idx * 55}ms;" class="anim-pop absolute ${pos} object-contain drop-shadow-[0_12px_14px_rgba(0,0,0,0.52)] pointer-events-none z-30" />`;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function renderControls() {
+      const box = document.getElementById("stage-controls");
+
+      if (state.mode === "burger") {
+        box.innerHTML = `
+          <button type="button" onclick="toggleBurgerCombo()" class="px-3.5 py-2 rounded-full text-xs font-bold border transition ${state.burger.combo ? 'bg-[#f5b82e] text-[#17201b] border-[#f5b82e]' : 'bg-[#f6efdf]/5 border-[#f6efdf]/20 hover:bg-[#f6efdf]/12'}">
+            🍟🥤 إضافة كومبو (بطاطس + مشروب) +69.99 ج.م
+          </button>
+        `;
+      } else if (state.mode === "madghout") {
+        const sauces = ["طحينة ودقوس", "ثومية ودقوس", "زبادي نعناع ودقوس"];
+        box.innerHTML = `
+          ${sauces.map(s => `
+            <button type="button" onclick="setMadghoutSauce('${s}')" class="px-3 py-1.5 rounded-full text-xs font-bold border transition ${state.madghout.sauce === s ? 'bg-[#f5b82e] text-[#17201b] border-[#f5b82e]' : 'bg-[#f6efdf]/5 border-[#f6efdf]/20 hover:bg-[#f6efdf]/12'}">
+              ${s}
+            </button>
+          `).join("")}
+          <button type="button" onclick="toggleMadghoutBreast()" class="px-3 py-1.5 rounded-full text-xs font-bold border transition ${state.madghout.swapBreast ? 'bg-[#e8531e] text-white border-[#e8531e]' : 'bg-[#f6efdf]/5 border-[#f6efdf]/20 hover:bg-[#f6efdf]/12'}">
+            تحويل من ورك لصدر (+14.99)
+          </button>
+          <button type="button" onclick="toggleMadghoutCombo()" class="px-3 py-1.5 rounded-full text-xs font-bold border transition ${state.madghout.combo ? 'bg-[#f5b82e] text-[#17201b] border-[#f5b82e]' : 'bg-[#f6efdf]/5 border-[#f6efdf]/20 hover:bg-[#f6efdf]/12'}">
+            🍟🥤 كومبو (+69.99)
+          </button>
+        `;
+      } else if (state.mode === "grills") {
+        box.innerHTML = `
+          <span class="px-3.5 py-1.5 rounded-2xl sm:rounded-full bg-[#092119]/80 border border-[#f6efdf]/12 backdrop-blur-sm text-xs text-[#f6efdf]/85 text-center">جميع المشويات تقدم مع العيش اللبناني والسلطات (طحينة · ثومية · مخلل · دقوس)</span>
+        `;
+      } else if (state.mode === "crepe") {
+        const item = CREPE_ITEMS.find(c => c.id === state.crepe.selectedId);
+        if (item && item.isSandwich) {
+          box.innerHTML = `<span class="px-3.5 py-1.5 rounded-2xl sm:rounded-full bg-[#092119]/80 border border-[#f6efdf]/12 backdrop-blur-sm text-xs text-[#f6efdf]/85 text-center">${item.note}</span>`;
+        } else {
+          const isTri = state.crepe.shape !== "roll";
+          box.innerHTML = `
+            <button type="button" onclick="setCrepeShape('triangle')" class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${isTri ? 'bg-[#f5b82e] text-[#17201b] border-[#f5b82e]' : 'bg-[#f6efdf]/5 border-[#f6efdf]/20 hover:bg-[#f6efdf]/12'}">
+              📐 مثلث (${item.triPrice} ج.م)
+            </button>
+            <button type="button" onclick="setCrepeShape('roll')" class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${!isTri ? 'bg-[#f5b82e] text-[#17201b] border-[#f5b82e]' : 'bg-[#f6efdf]/5 border-[#f6efdf]/20 hover:bg-[#f6efdf]/12'}">
+              🌯 رول (${item.rollPrice} ج.م)
+            </button>
+            <button type="button" onclick="toggleCrepeCone()" class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${isTri && state.crepe.addCone ? 'bg-[#e8531e] text-white border-[#e8531e]' : 'bg-[#f6efdf]/5 border-[#f6efdf]/20 hover:bg-[#f6efdf]/12'}">
+              🧀 إضافة كونو مقرمش (+25 ج.م)
+            </button>
+          `;
+        }
+      } else {
+        const bowl = BOWL_ITEMS.find(b => b.id === state.bowls.selectedId) || BOWL_ITEMS[0];
+        box.innerHTML = `<span class="px-3.5 py-1.5 rounded-2xl sm:rounded-full bg-[#092119]/80 border border-[#f6efdf]/12 backdrop-blur-sm text-xs text-[#f6efdf]/85 text-center">${bowl.note}</span>`;
+      }
+    }
+
+    function renderTray() {
+      const heading = document.getElementById("tray-heading");
+      const hint = document.getElementById("tray-hint");
+      const grid = document.getElementById("tray-grid");
+
+      if (state.mode === "burger") {
+        heading.textContent = "صينية طبقات البرجر — اضغط لإسقاط الطبقة";
+        hint.textContent = "اضغط على الطبقة للإضافة · اضغط على البرجر لإزالتها";
+        const counts = {};
+        state.burger.pieces.filter(p => !p.leaving).forEach(p => counts[p.id] = (counts[p.id] || 0) + 1);
+
+        grid.className = "grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-10 gap-1.5";
+        grid.innerHTML = BURGER_LAYERS.map(l => `
+          <button type="button" onclick="addBurgerLayer('${l.id}')" ${state.burger.crowned ? 'disabled' : ''}
+            class="to-tile relative flex flex-col items-center gap-1 p-2 rounded-2xl border border-transparent text-center ${counts[l.id] ? 'is-on' : ''}">
+            <div class="h-10 w-full flex items-center justify-center">
+              <img src="${imgUrl(l.img, l.local)}" alt="${l.name}" class="max-h-10 max-w-[80%] object-contain drop-shadow-md" draggable="false" />
+            </div>
+            <span class="text-[11px] font-bold leading-tight line-clamp-1">${l.name}</span>
+            <span class="font-mono-num text-[10px] text-[#f6efdf]/65">${l.price} ج.م</span>
+            ${counts[l.id] ? `<span class="absolute top-1.5 left-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#f5b82e] text-[#17201b] font-mono-num text-[10px] font-bold flex items-center justify-center">${counts[l.id]}</span>` : ""}
+          </button>
+        `).join("");
+        return;
+      }
+
+      if (state.mode === "madghout") {
+        heading.textContent = "اختر وجبة المضغوط أو الدجاج المشوي";
+        hint.textContent = "اضغط لتبديل الوجبة داخل بوكس تافولا";
+        grid.className = "grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-1.5";
+        grid.innerHTML = MADGHOUT_ITEMS.map(m => `
+          <button type="button" onclick="selectMadghout('${m.id}')"
+            class="to-tile relative flex flex-col items-center gap-1 p-2 rounded-2xl border border-transparent text-center ${state.madghout.selectedId === m.id ? 'is-on' : ''}">
+            <div class="h-11 w-full flex items-center justify-center">
+              <img src="${imgUrl(m.img)}" alt="${m.name}" class="max-h-11 max-w-[85%] object-contain drop-shadow-md" draggable="false" />
+            </div>
+            <span class="text-[11px] font-bold leading-tight line-clamp-1">${m.name}</span>
+            <span class="font-mono-num text-[10px] text-[#f5b82e]">${m.price} ج.م</span>
+          </button>
+        `).join("");
+        return;
+      }
+
+      if (state.mode === "grills") {
+        heading.textContent = "أضف مشويات بالوزن أو بالقطعة المختارة للصنية";
+        hint.textContent = "اضغط للإضافة · اضغط على القطعة داخل الصنية لحذفها";
+        const counts = {};
+        state.grills.items.forEach(id => counts[id] = (counts[id] || 0) + 1);
+        grid.className = "grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-1.5";
+        grid.innerHTML = GRILL_PIECES.map(p => `
+          <button type="button" onclick="addGrillPiece('${p.id}')"
+            class="to-tile relative flex flex-col items-center gap-1 p-2 rounded-2xl border border-transparent text-center ${!state.grills.activeTrayId && counts[p.id] ? 'is-on' : ''}">
+            <div class="h-11 w-full flex items-center justify-center">
+              <img src="${imgUrl(p.img)}" alt="${p.name}" class="max-h-11 max-w-[85%] object-contain drop-shadow-md" draggable="false" />
+            </div>
+            <span class="text-[11px] font-bold leading-tight line-clamp-1">${p.name}</span>
+            <span class="font-mono-num text-[10px] text-[#f5b82e]">${p.price} ج.م</span>
+            ${!state.grills.activeTrayId && counts[p.id] ? `<span class="absolute top-1.5 left-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#f5b82e] text-[#17201b] font-mono-num text-[10px] font-bold flex items-center justify-center">${counts[p.id]}</span>` : ""}
+          </button>
+        `).join("");
+        return;
+      }
+
+      if (state.mode === "crepe") {
+        heading.textContent = "اختر نوع الكريب أو أضف إضافات (تركي · بسطرمة · هالبينو · جبنة)";
+        hint.textContent = "اضغط على الكريب أو زوّد إضافات على اليسار";
+        grid.className = "grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-1.5";
+        const crepesOnly = CREPE_ITEMS.filter(c => !c.isSandwich);
+        grid.innerHTML = [
+          ...crepesOnly.map(c => `
+            <button type="button" onclick="selectCrepe('${c.id}')"
+              class="to-tile relative flex flex-col items-center gap-1 p-2 rounded-2xl border border-transparent text-center ${state.crepe.selectedId === c.id ? 'is-on' : ''}">
+              <div class="h-10 w-full flex items-center justify-center">
+                <img src="${imgUrl(c.img)}" alt="${c.name}" class="max-h-10 max-w-[80%] object-contain drop-shadow-md" draggable="false" />
+              </div>
+              <span class="text-[11px] font-bold leading-tight line-clamp-1">${c.name}</span>
+              <span class="font-mono-num text-[10px] text-[#f5b82e]">${c.triPrice} ج.م</span>
+            </button>
+          `),
+          ...CREPE_EXTRAS.map(ex => {
+            const on = state.crepe.extras.includes(ex.id);
+            return `
+              <button type="button" onclick="toggleCrepeExtra('${ex.id}')"
+                class="to-tile relative flex flex-col items-center gap-1 p-2 rounded-2xl border border-[#f5b82e]/25 bg-[#f5b82e]/5 text-center ${on ? 'is-on' : ''}">
+                <div class="h-10 w-full flex items-center justify-center">
+                  <img src="${imgUrl(ex.img)}" alt="${ex.name}" class="max-h-10 max-w-[80%] object-contain drop-shadow-md" draggable="false" />
+                </div>
+                <span class="text-[11px] font-bold leading-tight line-clamp-1">+ ${ex.name}</span>
+                <span class="font-mono-num text-[10px] text-[#f6efdf]/75">+${ex.price} ج.م</span>
+                ${on ? `<span class="absolute top-1.5 left-1.5 w-4 h-4 rounded-full bg-[#f5b82e] text-[#17201b] text-[10px] font-bold flex items-center justify-center">✓</span>` : ""}
+              </button>`;
+          })
+        ].join("");
+        return;
+      }
+
+      heading.textContent = "أطباق الريزو والمقبلات والمشروبات";
+      hint.textContent = "اختر الطبق الرئيسي وأضف مقبلات بجانبه";
+      grid.className = "grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-1.5";
+      grid.innerHTML = [
+        ...BOWL_ITEMS.filter(b => b.kind === "rizo").map(b => `
+          <button type="button" onclick="selectBowl('${b.id}')"
+            class="to-tile relative flex flex-col items-center gap-1 p-2 rounded-2xl border border-transparent text-center ${state.bowls.selectedId === b.id ? 'is-on' : ''}">
+            <div class="h-10 w-full flex items-center justify-center">
+              <img src="${imgUrl(b.topImg)}" alt="${b.name}" class="max-h-10 max-w-[80%] object-contain drop-shadow-md" draggable="false" />
+            </div>
+            <span class="text-[11px] font-bold leading-tight line-clamp-1">${b.name}</span>
+            <span class="font-mono-num text-[10px] text-[#f5b82e]">${b.price} ج.م</span>
+          </button>
+        `),
+        ...SIDES_ADDONS.map(s => {
+          const on = state.bowls.sides.includes(s.id);
+          return `
+            <button type="button" onclick="toggleBowlSide('${s.id}')"
+              class="to-tile relative flex flex-col items-center gap-1 p-2 rounded-2xl border border-[#f6efdf]/15 bg-[#f6efdf]/5 text-center ${on ? 'is-on' : ''}">
+              <div class="h-10 w-full flex items-center justify-center">
+                <img src="${imgUrl(s.img)}" alt="${s.name}" class="max-h-10 max-w-[80%] object-contain drop-shadow-md" draggable="false" />
+              </div>
+              <span class="text-[11px] font-bold leading-tight line-clamp-1">${s.name}</span>
+              <span class="font-mono-num text-[10px] text-[#f6efdf]/75">+${s.price} ج.م</span>
+              ${on ? `<span class="absolute top-1.5 left-1.5 w-4 h-4 rounded-full bg-[#f5b82e] text-[#17201b] text-[10px] font-bold flex items-center justify-center">✓</span>` : ""}
+            </button>`;
+        })
+      ].join("");
+    }
+
+    // ── INTERACTION HANDLERS ──
+    window.addBurgerLayer = (id) => {
+      if (state.burger.crowned) return;
+      const live = state.burger.pieces.filter(p => !p.leaving);
+      if (live.length >= 10) {
+        showToast("وصلت لأقصى ارتفاع للبرجر (10 طبقات)!");
+        return;
+      }
+      state.burger.presetName = null;
+      state.burger.pieces.push({ key: state.burger.nextKey++, id, delay: 0 });
+      const d = BURGER_BY_ID[id];
+      setLastNote(`تمت الإضافة · ${d.name}`, d.note);
+      renderStage();
+      renderCopyAndPresets();
+      renderTray();
+      renderReceipt();
+      setTimeout(() => thudStack(1), 320);
+    };
+
+    window.removeBurgerPiece = (key) => {
+      if (state.burger.crowned) return;
+      const p = state.burger.pieces.find(x => x.key === key);
+      if (!p || p.leaving) return;
+      p.leaving = true;
+      renderStage();
+      setTimeout(() => {
+        state.burger.pieces = state.burger.pieces.filter(x => x.key !== key);
+        renderStage();
+        renderTray();
+        renderReceipt();
+      }, 310);
+    };
+
+    window.removeBurgerById = (id) => {
+      const live = state.burger.pieces.filter(p => !p.leaving);
+      const hit = [...live].reverse().find(p => p.id === id);
+      if (hit) removeBurgerPiece(hit.key);
+    };
+
+    window.applyBurgerPreset = (idx) => {
+      const p = BURGER_PRESETS[idx];
+      state.burger.crowned = false;
+      state.burger.presetName = p.name;
+      state.burger.pieces = p.layers.map((id, i) => ({
+        key: state.burger.nextKey++,
+        id,
+        delay: i * 100,
+      }));
+      const canvas = document.getElementById("stage-canvas");
+      canvas.innerHTML = "";
+      setLastNote(`من منيو تافولا · ${p.name}`, p.note);
+      renderAll();
+      setTimeout(() => thudStack(1.2), 450);
+    };
+
+    window.toggleBurgerCombo = () => {
+      state.burger.combo = !state.burger.combo;
+      renderStage();
+      renderControls();
+      renderReceipt();
+    };
+
+    window.selectMadghout = (id) => {
+      state.madghout.selectedId = id;
+      const m = MADGHOUT_ITEMS.find(x => x.id === id);
+      setLastNote(m.name, m.desc);
+      renderAll();
+    };
+    window.setMadghoutSauce = (s) => { state.madghout.sauce = s; renderStage(); renderControls(); renderReceipt(); };
+    window.toggleMadghoutBreast = () => { state.madghout.swapBreast = !state.madghout.swapBreast; renderStage(); renderControls(); renderReceipt(); };
+    window.toggleMadghoutCombo = () => { state.madghout.combo = !state.madghout.combo; renderStage(); renderControls(); renderReceipt(); };
+
+    window.addGrillPiece = (id) => {
+      state.grills.activeTrayId = null;
+      if (state.grills.items.length >= 12) { showToast("الصنية اتملت! أضفها للطلب وابدأ صنية جديدة."); return; }
+      state.grills.items.push(id);
+      const p = GRILL_PIECES.find(x => x.id === id);
+      setLastNote(`أضفت للصنية · ${p.name}`, `الوزن التقريبي ${p.grams} جم · السعر ${p.price} ج.م`);
+      renderAll();
+    };
+    window.removeGrillById = (id) => {
+      const idx = state.grills.items.lastIndexOf(id);
+      if (idx > -1) state.grills.items.splice(idx, 1);
+      renderAll();
+    };
+    window.selectGrillTray = (id) => {
+      state.grills.activeTrayId = id;
+      const t = GRILL_TRAYS.find(x => x.id === id);
+      setLastNote(t.name, t.note);
+      renderAll();
+    };
+
+    window.selectCrepe = (id) => {
+      state.crepe.selectedId = id;
+      const c = CREPE_ITEMS.find(x => x.id === id);
+      setLastNote(c.name, c.note);
+      renderAll();
+    };
+    window.setCrepeShape = (sh) => {
+      state.crepe.shape = sh;
+      if (sh === "roll" && state.crepe.addCone) {
+        state.crepe.addCone = false;
+        showToast("الكونو المقرمش متاح مع الكريب المثلث فقط");
+      }
+      renderStage(); renderControls(); renderReceipt();
+    };
+    window.toggleCrepeCone = () => {
+      if (state.crepe.shape === "roll") {
+        state.crepe.shape = "triangle";
+        state.crepe.addCone = true;
+        showToast("تم التحويل لمثلث لإضافة الكونو المقرمش 🧀");
+      } else {
+        state.crepe.addCone = !state.crepe.addCone;
+      }
+      renderStage(); renderControls(); renderReceipt();
+    };
+    window.toggleCrepeExtra = (id) => {
+      const i = state.crepe.extras.indexOf(id);
+      if (i > -1) state.crepe.extras.splice(i, 1);
+      else state.crepe.extras.push(id);
+      renderStage(); renderTray(); renderReceipt();
+    };
+
+    window.selectBowl = (id) => {
+      state.bowls.selectedId = id;
+      const b = BOWL_ITEMS.find(x => x.id === id);
+      setLastNote(b.name, b.note);
+      renderAll();
+    };
+    window.toggleBowlSide = (id) => {
+      const i = state.bowls.sides.indexOf(id);
+      if (i > -1) state.bowls.sides.splice(i, 1);
+      else state.bowls.sides.push(id);
+      renderStage(); renderTray(); renderReceipt();
+    };
+
+    window.removeCartItem = (idx) => {
+      state.cart.splice(idx, 1);
+      renderReceipt();
+    };
+
+    document.getElementById("btn-primary-action").addEventListener("click", () => {
+      const draft = getDraftSummary();
+      if (!draft.canAdd) return;
+
+      if (state.mode === "burger" && !state.burger.crowned) {
+        state.burger.crowned = true;
+        renderStage();
+        renderCopyAndPresets();
+        renderTray();
+        setTimeout(() => thudStack(1.6), 280);
+        setTimeout(() => {
+          state.cart.push({
+            title: draft.title,
+            details: draft.lines.map(l => l.label).join(" + "),
+            total: draft.total,
+          });
+          showToast(`تم تثبيت البرجر وإضافته للفاتورة (${egp(draft.total)}) 🍔`);
+          renderReceipt();
+        }, 700);
+        return;
+      }
+
+      if (state.mode === "burger" && state.burger.crowned) {
+        state.burger.crowned = false;
+        state.burger.presetName = null;
+        state.burger.combo = false;
+        state.burger.pieces = [{ key: state.burger.nextKey++, id: "beef", delay: 120 }];
+        document.getElementById("stage-canvas").innerHTML = "";
+        renderAll();
+        return;
+      }
+
+      state.cart.push({
+        title: draft.title,
+        details: draft.lines.map(l => l.label).join(" · "),
+        total: draft.total,
+      });
+      showToast(`تمت إضافة "${draft.title}" للفاتورة ✓`);
+      renderReceipt();
+    });
+
+    document.getElementById("btn-reset-stage").addEventListener("click", () => {
+      if (state.mode === "burger") {
+        state.burger.crowned = false;
+        state.burger.presetName = null;
+        state.burger.combo = false;
+        state.burger.pieces = [];
+        document.getElementById("stage-canvas").innerHTML = "";
+      } else if (state.mode === "grills") {
+        state.grills.activeTrayId = null;
+        state.grills.items = [];
+      } else if (state.mode === "crepe") {
+        state.crepe.extras = [];
+        state.crepe.addCone = false;
+      } else if (state.mode === "bowls") {
+        state.bowls.sides = [];
+      } else if (state.mode === "madghout") {
+        state.madghout.combo = false;
+        state.madghout.swapBreast = false;
+      }
+      renderAll();
+    });
+
+    document.getElementById("btn-clear-cart").addEventListener("click", () => {
+      state.cart = [];
+      renderReceipt();
+      showToast("تم مسح السلة");
+    });
+
+    document.getElementById("btn-sunday-deal").addEventListener("click", () => {
+      state.cart.push({
+        title: "🔥 عرض الأحد: ٢ برجر تافولا",
+        details: "عرض الصفحة الخاص (٢ برجر مشوي على الفحم)",
+        total: 160,
+      });
+      renderReceipt();
+      showToast("تمت إضافة عرض الأحد (٢ برجر بـ 160 ج.م) للفاتورة!");
+    });
+
+    function syncModeNote() {
+      if (state.mode === "burger") {
+        setLastNote("إزاي تشتغل؟", "اضغط على أي طبقة تحت عشان تنزل على الساندوتش، واضغط على أي طبقة في البرجر لو عايز تشيلها.");
+      } else if (state.mode === "madghout") {
+        const m = MADGHOUT_ITEMS.find(x => x.id === state.madghout.selectedId) || MADGHOUT_ITEMS[0];
+        setLastNote(m.name, m.desc);
+      } else if (state.mode === "grills") {
+        if (state.grills.activeTrayId) {
+          const t = GRILL_TRAYS.find(x => x.id === state.grills.activeTrayId);
+          setLastNote(t.name, t.note);
+        } else {
+          setLastNote("صنية مشويات مخصصة", "اضغط على المشويات تحت عشان تضيفها للصنية وتتابع الوزن وعدد الأفراد على الميزان.");
+        }
+      } else if (state.mode === "crepe") {
+        const c = CREPE_ITEMS.find(x => x.id === state.crepe.selectedId) || CREPE_ITEMS[0];
+        setLastNote(c.name, c.note);
+      } else {
+        const b = BOWL_ITEMS.find(x => x.id === state.bowls.selectedId) || BOWL_ITEMS[0];
+        setLastNote(b.name, b.note);
+      }
+    }
+
+    document.querySelectorAll(".mode-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (state.mode === btn.dataset.mode) return;
+        state.mode = btn.dataset.mode;
+        document.getElementById("stage-canvas").innerHTML = "";
+        syncModeNote();
+        renderAll();
+      });
+    });
+
+    function openCheckout() {
+      const draft = getDraftSummary();
+      const items = [...state.cart];
+      if (items.length === 0 && draft.canAdd) {
+        items.push({ title: draft.title, details: draft.lines.map(l => l.label).join(" · "), total: draft.total });
+      }
+      if (items.length === 0) {
+        showToast("أضف صنف واحد على الأقل عشان تبعت الطلب!");
+        return;
+      }
+      const sum = items.reduce((s, x) => s + x.total, 0);
+      document.getElementById("checkout-summary-text").textContent =
+        `عدد الأصناف: ${items.length} · الإجمالي: ${egp(sum)} — اكتب بياناتك وهنجهز رسالة واتساب كاملة للمطعم.`;
+      const modal = document.getElementById("checkout-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    function buildWhatsAppMessage() {
+      const draft = getDraftSummary();
+      const items = [...state.cart];
+      if (items.length === 0 && draft.canAdd) {
+        items.push({ title: draft.title, details: draft.lines.map(l => l.label).join(" · "), total: draft.total });
+      }
+      const sum = items.reduce((s, x) => s + x.total, 0);
+      const name = document.getElementById("cust-name").value.trim() || "عميل تافولا";
+      const phone = document.getElementById("cust-phone").value.trim() || "غير مسجل";
+      const method = document.getElementById("cust-method").value;
+      const address = document.getElementById("cust-address").value.trim() || "الزقازيق";
+      const notes = document.getElementById("cust-notes").value.trim();
+
+      let msg = `مرحباً مطعم تافولا 🍔🔥\nطلب جديد رقم #${String(state.orderNo).padStart(3, "0")}:\n\n`;
+      items.forEach((it, i) => {
+        msg += `${i + 1}) *${it.title}* — ${it.total.toFixed(2)} ج.م\n   (${it.details})\n`;
+      });
+      msg += `\n💰 *الإجمالي:* ${sum.toFixed(2)} ج.م\n`;
+      msg += `👤 *الاسم:* ${name}\n`;
+      msg += `📞 *الموبايل:* ${phone}\n`;
+      msg += `🛵 *الاستلام:* ${method}\n`;
+      if (method.includes("توصيل")) msg += `📍 *العنوان:* ${address}\n`;
+      if (notes) msg += `📝 *ملاحظات:* ${notes}\n`;
+      return msg;
+    }
+
+    document.getElementById("btn-checkout").addEventListener("click", openCheckout);
+    document.getElementById("btn-mobile-checkout").addEventListener("click", openCheckout);
+    document.getElementById("close-checkout").addEventListener("click", () => closeModal("checkout-modal"));
+    document.getElementById("checkout-modal").addEventListener("click", (e) => {
+      if (e.target.id === "checkout-modal") closeModal("checkout-modal");
+    });
+
+    document.getElementById("btn-send-wa").addEventListener("click", () => {
+      const text = encodeURIComponent(buildWhatsAppMessage());
+      window.open(`https://wa.me/${WA_NUMBER}?text=${text}`, "_blank");
+      state.orderNo++;
+      renderReceipt();
+    });
+
+    document.getElementById("btn-copy-order").addEventListener("click", async () => {
+      const txt = buildWhatsAppMessage();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(txt);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = txt;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        showToast("تم نسخ تفاصيل الطلب ✓");
+      } catch {
+        showToast("تعذّر النسخ تلقائياً");
+      }
+    });
+
+    document.getElementById("btn-blueprint").addEventListener("click", () => {
+      const m = document.getElementById("blueprint-modal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    });
+    document.getElementById("close-blueprint").addEventListener("click", () => closeModal("blueprint-modal"));
+    document.getElementById("blueprint-modal").addEventListener("click", (e) => {
+      if (e.target.id === "blueprint-modal") closeModal("blueprint-modal");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeModal("checkout-modal");
+        closeModal("blueprint-modal");
+      }
+    });
+
+    function preloadAllAssets() {
+      const run = () => {
+        const urls = [];
+        for (let i = 1; i <= 32; i++) urls.push(`./img/${i}.webp`);
+        [
+          BUN.bottom.img, BUN.top.img,
+          "beef.webp", "chicken.webp", "cheese.webp", "lettuce.webp", "tomato.webp", "onion.webp", "sauce.webp"
+        ].forEach(f => urls.push(imgUrl(f, false)));
+
+        urls.forEach(src => {
+          const img = new Image();
+          img.decoding = "async";
+          img.src = src;
+        });
+      };
+      if ("requestIdleCallback" in window) {
+        requestIdleCallback(run, { timeout: 800 });
+      } else {
+        setTimeout(run, 180);
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      renderAll();
+      preloadAllAssets();
+    });
+  </script>
+</body>
+</html>
