@@ -201,6 +201,41 @@
       transition: opacity 0.12s 0.42s, transform 0.3s 0.42s cubic-bezier(0.5, 0, 0.6, 1.5);
     }
 
+    .to-ruler {
+      position: absolute;
+      left: max(10px, calc(50% - var(--W) * 0.72));
+      bottom: 0;
+      width: 10px;
+      height: calc(var(--top) * var(--W));
+      max-height: 92%;
+      border-right: 1.5px solid rgba(246, 239, 223, 0.5);
+      border-top: 1.5px solid rgba(246, 239, 223, 0.5);
+      background: repeating-linear-gradient(to top, rgba(246, 239, 223, 0.45) 0 1.5px, transparent 1.5px calc(var(--W) / 11)) right bottom / 6px 100% no-repeat;
+      transition: height 0.4s var(--ease);
+      z-index: 6;
+    }
+    .to-ruler span {
+      position: absolute;
+      left: 14px;
+      top: -0.95em;
+      white-space: nowrap;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--mustard);
+      background: rgba(9, 33, 25, 0.9);
+      border: 1px solid rgba(245, 184, 46, 0.35);
+      padding: 2px 7px;
+      border-radius: 6px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+    @media (min-width: 640px) {
+      .to-ruler span {
+        left: auto;
+        right: 15px;
+      }
+    }
+
     @keyframes to-drop {
       0% { opacity: 0; transform: translateY(-42vh) rotate(var(--tilt, 0deg)); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
       14% { opacity: 1; }
@@ -409,10 +444,14 @@
       </div>
 
       <!-- CENTER COLUMN: Interactive Visual Stage -->
-      <div class="lg:col-span-5 flex flex-col items-center justify-center order-1 lg:order-2">
+      <div class="lg:col-span-5 flex flex-col items-center justify-start lg:justify-center order-1 lg:order-2 -mt-2 lg:mt-0">
         <div id="visual-stage" class="stage-container">
           <div class="to-disc"></div>
           <div class="to-floor"></div>
+
+          <div id="stage-ruler" class="to-ruler">
+            <span id="ruler-value">11.0 سم</span>
+          </div>
 
           <div id="stage-canvas" class="relative w-full h-full flex items-end justify-center z-10"></div>
         </div>
@@ -1160,8 +1199,14 @@
       const lidAt = state.burger.crowned ? top - BUN.top.sink * TOP_H : top + LID_GAP;
       const height = top + TOP_H * 0.93;
       const stage = document.getElementById("visual-stage");
+      const rulerVal = document.getElementById("ruler-value");
+
       stage.style.setProperty("--H", (top + LID_GAP + TOP_H + 0.34).toFixed(3));
       stage.style.setProperty("--top", height.toFixed(3));
+      animateCounter("ruler-cm", height * BUN_CM, (el, v) => {
+        el.textContent = `${v.toFixed(1)} سم`;
+      }, rulerVal, 320);
+
       let stackEl = document.getElementById("burger-stack-el");
       if (!stackEl) {
         canvas.innerHTML = `
@@ -1233,12 +1278,14 @@
       stage.classList.toggle("is-crowned", state.mode === "burger" && state.burger.crowned);
 
       if (state.mode === "burger") {
+        ruler.style.display = "block";
         syncBurgerStage(canvas);
         return;
       }
 
       stage.style.setProperty("--H", "1.45");
       stage.style.setProperty("--top", "0.85");
+      ruler.style.display = "none";
 
       if (state.mode === "madghout") {
         const item = MADGHOUT_ITEMS.find(i => i.id === state.madghout.selectedId) || MADGHOUT_ITEMS[0];
