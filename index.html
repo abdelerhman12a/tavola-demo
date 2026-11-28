@@ -88,6 +88,11 @@
         --W0: min(46vw, 225px);
         --stageH: 305px;
       }
+      /* raise each tab's visual like the burger: hug content height */
+      #visual-stage[data-mode="madghout"] { --stageH: 240px; }
+      #visual-stage[data-mode="grills"] { --stageH: 292px; }
+      #visual-stage[data-mode="crepe"] { --stageH: 284px; }
+      #visual-stage[data-mode="bowls"] { --stageH: 280px; }
     }
 
     .to-disc {
@@ -1276,6 +1281,7 @@
       const stage = document.getElementById("visual-stage");
       const canvas = document.getElementById("stage-canvas");
       const ruler = document.getElementById("stage-ruler");
+      stage.dataset.mode = state.mode;
       stage.classList.toggle("is-crowned", state.mode === "burger" && state.burger.crowned);
 
       if (state.mode === "burger") {
