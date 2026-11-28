@@ -1275,6 +1275,7 @@
     function renderStage() {
       const stage = document.getElementById("visual-stage");
       const canvas = document.getElementById("stage-canvas");
+      const ruler = document.getElementById("stage-ruler");
       stage.classList.toggle("is-crowned", state.mode === "burger" && state.burger.crowned);
 
       if (state.mode === "burger") {
