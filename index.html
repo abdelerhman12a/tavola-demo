@@ -88,6 +88,11 @@
         --W0: min(46vw, 225px);
         --stageH: 305px;
       }
+      /* raise each tab's visual like the burger: hug content height */
+      #visual-stage[data-mode="madghout"] { --stageH: 240px; }
+      #visual-stage[data-mode="grills"] { --stageH: 292px; }
+      #visual-stage[data-mode="crepe"] { --stageH: 284px; }
+      #visual-stage[data-mode="bowls"] { --stageH: 280px; }
     }
 
     .to-disc {
@@ -101,9 +106,8 @@
       border-radius: 50%;
       background: radial-gradient(circle at 50% 38%, #22604a, var(--green-2) 70%);
       box-shadow:
-        0 0 0 1px rgba(245, 184, 46, 0.28),
-        0 0 0 10px rgba(246, 239, 223, 0.025),
-        0 0 0 11px rgba(246, 239, 223, 0.06);
+        0 24px 70px rgba(0, 0, 0, 0.45),
+        0 0 55px rgba(245, 184, 46, 0.10);
       pointer-events: none;
     }
     .to-floor {
@@ -377,9 +381,6 @@
           <span>عرض الأحد: ٢ برجر بـ 160 ج.م</span>
         </button>
 
-        <button id="btn-blueprint" type="button" class="px-3 py-2 rounded-full border border-[#f6efdf]/25 hover:bg-[#f6efdf]/10 text-xs font-bold text-[#f6efdf] transition">
-          💡 خطة التطبيق لكل المنيو
-        </button>
       </div>
     </header>
 
@@ -448,7 +449,7 @@
       </div>
 
       <!-- CENTER COLUMN: Interactive Visual Stage -->
-      <div class="lg:col-span-5 flex flex-col items-center justify-center order-1 lg:order-2">
+      <div class="lg:col-span-5 flex flex-col items-center justify-start lg:justify-center order-1 lg:order-2 -mt-2 lg:mt-0">
         <div id="visual-stage" class="stage-container">
           <div class="to-disc"></div>
           <div class="to-floor"></div>
@@ -607,49 +608,10 @@
     </div>
   </div>
 
-  <!-- ── Architecture / Pitch Blueprint Modal ── -->
-  <div id="blueprint-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-    <div class="bg-[#f6efdf] text-[#17201b] w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-3xl p-6 shadow-2xl relative">
-      <button id="close-blueprint" type="button" aria-label="إغلاق" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-[#17201b]/10 hover:bg-[#17201b]/20 flex items-center justify-center font-bold">✕</button>
-      <span class="inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#e8531e]/15 text-[#e8531e] mb-2">خطة تصميم تطبيق تافولا التفاعلي</span>
-      <h3 class="text-2xl font-black mb-2">إزاي نطبّق تجربة "Tall Order" على كل أصناف منيو تافولا؟</h3>
-      <p class="text-xs text-[#17201b]/75 mb-4 leading-relaxed">
-        سر نجاح تجربة <b>Tall Order</b> مش بس إنها برجر بيتراص، لكن إنها بتحول "القائمة النصية المملة" إلى <b>مسرح تفاعلي حي (Visual Stage)</b> + <b>مقياس حي (Live Metric)</b> + <b>فاتورة ورقية بتتحدث لحظياً</b>. عشان نطبّق ده على الـ 12 قسم في منيو تافولا (حوالي 100 صنف)، بنستخدم 5 قوالب بصرية مخصصة:
-      </p>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-        <div class="p-3.5 rounded-2xl bg-white border border-[#17201b]/10">
-          <b class="text-sm text-[#0f3327] block mb-1">1. البرجر (تراص رأسي + مسطرة سم)</b>
-          <p class="text-[#17201b]/75 leading-relaxed">نفس محرك Tall Order: طبقات بتقع بفيزياء ارتداد، مسطرة ارتفاع بالسنتيمتر، والخبز العلوي بينزل يثبّت الساندوتش بعلم تافولا. يشمل سنجل ودبل + إضافات (بيف مدخن، تركي، شيدر، هالبينو).</p>
-        </div>
-        <div class="p-3.5 rounded-2xl bg-white border border-[#17201b]/10">
-          <b class="text-sm text-[#0f3327] block mb-1">2. المضغوط ووجبات المشوي (بوكس تافولا)</b>
-          <p class="text-[#17201b]/75 leading-relaxed">بوكس تافولا الشهير (البرتقالي والأخضر من الغلاف): الأرز المبهر في النص، والعميل يختار نص/ربع مضغوط أو مشوي فينزل في البوكس، ومعاه زرار فوري لـ <b>تحويل ورك لصدر (+14.99)</b> واختيار الصوص (طحينة/ثومية/دقوس) و<b>كومبو (+69.99)</b>.</p>
-        </div>
-        <div class="p-3.5 rounded-2xl bg-white border border-[#17201b]/10">
-          <b class="text-sm text-[#0f3327] block mb-1">3. المشويات بالوزن والصواني (صينية دائرية + ميزان)</b>
-          <p class="text-[#17201b]/75 leading-relaxed">بدل المسطرة، بنحط <b>ميزان بالجرام + عدّاد "تكفي X أفراد"</b>! العميل يضيف كفتة، طرب، كباب فلتو، شيش (ربع/نص/كيلو أو بالقطعة المختارة) أو يضغط على صنية العلية (700) / الدمار (650) / تافولا 10 أفراد (1200) فتتملي الصينية قدامه.</p>
-        </div>
-        <div class="p-3.5 rounded-2xl bg-white border border-[#17201b]/10">
-          <b class="text-sm text-[#0f3327] block mb-1">4. الكريب والسندوتشات (تحول الشكل + الكونو)</b>
-          <p class="text-[#17201b]/75 leading-relaxed">تبديل بصري فوري بين <b>كريب مثلث</b> و<b>كريب رول</b>، مع زرار <b>إضافة كونو (+25 ج.م)</b> اللي بيضيف طبقة الجبنة المقرمشة بصرياً، بالإضافة لسندوتشات الحواوشي والمشويات ومكس بوكس 4 و 8.</p>
-        </div>
-        <div class="p-3.5 rounded-2xl bg-white border border-[#17201b]/10 sm:col-span-2">
-          <b class="text-sm text-[#0f3327] block mb-1">5. الريزو والباستا والمقبلات (بولة تفاعلية + E.X Cheese)</b>
-          <p class="text-[#17201b]/75 leading-relaxed">بولة ريزو (كرسبي/فاهيتا/جمبري) أو طاجن باستا (نجرسكو/ألفريدو/سوبر سوبريم) مع طبقة جبنة موتزاريلا سايحة تفاعلية، وجنبها مقبلات ومشروبات تافولا بتظهر حوالين الطبق.</p>
-        </div>
-      </div>
-
-      <div class="mt-4 p-3.5 rounded-2xl bg-[#0f3327] text-[#f6efdf] text-xs leading-relaxed">
-        <b class="text-[#f5b82e] block mb-1">نصيحة لإقناع إدارة تافولا (من خطتك في الـ PDF):</b>
-        بدل ما تعرض عليهم فكرة نظرية، ابعتلهم لينك النسخة التفاعلية دي وهما يجربوا يبنوا "صنية الدمار" أو "برجر بيج رانشي" بإيديهم ويشوفوا الطلب بيتبعت جاهز على واتساب المطعم (<span class="font-mono-num text-[#f5b82e]">01553706503</span>) بالإجمالي والعنوان من غير عمولة طلبات!
-      </div>
-    </div>
-  </div>
-
   <!-- ── Application Logic ── -->
   <script>
     const TALL_IMG_BASE = "https://studio.smartduke.com/demo/tall-order/img/";
+    // ⚠️ ده رقم واتساب تافولا الحقيقي (من المنيو) — للعرض التجريبي فقط. بعد إتمام الصفقة يتبدل برقم قناة الطلبات اللي هيملكها المطعم.
     const WA_NUMBER = "201553706503";
 
     const LOCAL_NUM_MAP = {
@@ -705,7 +667,7 @@
       { id: "beef", name: "برجر لحم فحم", note: "قطعة برجر لحم مشوي على الفحم من القطع المختارة.", price: 69.99, img: "beef.webp", local: false, w: 0.98, ratio: 0.353, rise: 0.6, sink: 0.14 },
       { id: "chicken", name: "برجر دجاج فحم", note: "قطعة برجر فراخ مشوي أو كريسبي تافولا.", price: 49.99, img: "chicken.webp", local: false, w: 1.08, ratio: 0.306, rise: 0.56, sink: 0.2 },
       { id: "cheese", name: "صوص وشرائح شيدر", note: "شرائح جبنة شيدر سايحة وصوص الشيدر.", price: 14.99, img: "cheese.webp", local: false, w: 1, ratio: 0.378, rise: 0.2, sink: 0.6 },
-      { id: "bacon", name: "سموكد تركي", note: "شرائح رومي مدخن فريش (إضافات تافولا).", price: 29, img: "layer-smoked-turkey.webp", local: true, w: 1.02, ratio: 0.485, rise: 0.22, sink: 0.46 },
+      { id: "bacon", name: "سموكد تركي", note: "شرائح رومي مدخن فريش (إضافات تافولا).", price: 14.99, img: "layer-smoked-turkey.webp", local: true, w: 1.02, ratio: 0.485, rise: 0.22, sink: 0.46 },
       { id: "egg", name: "بسطرمة / سلامي", note: "شرائح بسطرمة وسلامي مدخن (إضافات تافولا).", price: 20, img: "layer-pastrami.webp", local: true, w: 1.0, ratio: 0.432, rise: 0.22, sink: 0.44 },
       { id: "pickles", name: "شرائح هالبينو", note: "هالبينو سبايسي فريش (إضافات تافولا).", price: 17.99, img: "layer-jalapeno.webp", local: true, w: 0.9, ratio: 0.331, rise: 0.21, sink: 0.48 },
       { id: "lettuce", name: "خس فريش", note: "أوراق خس طازجة مقرمشة.", price: 5, img: "lettuce.webp", local: false, w: 1.08, ratio: 0.241, rise: 0.32, sink: 0.45 },
@@ -776,7 +738,7 @@
       { id: "box-8", name: "مكس بوكس 8 سندوتشات", triPrice: 424.99, rollPrice: 424.99, isSandwich: true, note: "2 كفتة + 2 شيش + 2 بقلاوة + 2 حواوشي", img: "mix-box.webp" },
     ];
     const CREPE_EXTRAS = [
-      { id: "ex-turkey", name: "سموكد تركي", price: 29, img: "layer-smoked-turkey.webp" },
+      { id: "ex-turkey", name: "سموكد تركي", price: 14.99, img: "layer-smoked-turkey.webp" },
       { id: "ex-beef", name: "بسطرمة / بيف", price: 29, img: "layer-pastrami.webp" },
       { id: "ex-jalapeno", name: "هالبينو", price: 17.99, img: "layer-jalapeno.webp" },
       { id: "ex-cheddar", name: "موتزاريلا / شيدر", price: 14.99, img: "layer-extra-cheese.webp" },
@@ -1319,7 +1281,7 @@
       const stage = document.getElementById("visual-stage");
       const canvas = document.getElementById("stage-canvas");
       const ruler = document.getElementById("stage-ruler");
-
+      stage.dataset.mode = state.mode;
       stage.classList.toggle("is-crowned", state.mode === "burger" && state.burger.crowned);
 
       if (state.mode === "burger") {
@@ -2060,20 +2022,9 @@
       }
     });
 
-    document.getElementById("btn-blueprint").addEventListener("click", () => {
-      const m = document.getElementById("blueprint-modal");
-      m.classList.remove("hidden");
-      m.classList.add("flex");
-    });
-    document.getElementById("close-blueprint").addEventListener("click", () => closeModal("blueprint-modal"));
-    document.getElementById("blueprint-modal").addEventListener("click", (e) => {
-      if (e.target.id === "blueprint-modal") closeModal("blueprint-modal");
-    });
-
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         closeModal("checkout-modal");
-        closeModal("blueprint-modal");
       }
     });
 
