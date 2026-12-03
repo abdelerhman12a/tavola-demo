@@ -343,6 +343,119 @@
     .btn-orange:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 0 #a3320d; }
     .btn-orange:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 #a3320d; }
 
+
+    /* ── P1-10: restaurant info strip ── */
+    .info-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 1023px) {
+      .info-strip { grid-template-columns: 1fr; }
+    }
+    .info-cell {
+      background: rgba(246, 239, 223, 0.07);
+      border: 1px solid rgba(246, 239, 223, 0.16);
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 12px;
+      line-height: 1.55;
+      color: #f6efdf;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+    }
+    .info-cell b { color: #f5b82e; font-weight: 800; }
+    .info-cell a { color: #f6efdf; text-decoration: underline; text-underline-offset: 3px; }
+    .info-cell a:hover { color: #f5b82e; }
+    .ph { border-bottom: 1px dotted rgba(245, 184, 46, 0.9); }
+    .ph-flag {
+      font-size: 10px;
+      font-weight: 700;
+      color: #f5b82e;
+      background: rgba(245, 184, 46, 0.14);
+      border: 1px solid rgba(245, 184, 46, 0.42);
+      border-radius: 999px;
+      padding: 1px 7px;
+      white-space: nowrap;
+    }
+    .method-seg {
+      display: inline-flex;
+      border: 1px solid rgba(246, 239, 223, 0.28);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .method-seg button {
+      border: 0;
+      background: transparent;
+      color: #f6efdf;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 999px;
+      min-height: 40px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .method-seg button[aria-pressed="true"] { background: #f5b82e; color: #17201b; }
+
+    /* ── P1-9: unmistakable disabled tray state ── */
+    .to-tile:disabled {
+      opacity: 0.34;
+      cursor: not-allowed;
+      filter: grayscale(0.45);
+      border-color: rgba(246, 239, 223, 0.08);
+    }
+
+    /* ── P2-13: labels for the ruler and the Tavola flag ── */
+    .to-ruler .ruler-cap {
+      position: absolute;
+      left: 14px;
+      right: auto;
+      top: -2.5em;
+      white-space: nowrap;
+      font-size: 10px;
+      font-weight: 700;
+      color: rgba(246, 239, 223, 0.92);
+      background: rgba(9, 33, 25, 0.88);
+      border: 1px solid rgba(246, 239, 223, 0.2);
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+    .to-flag-cap {
+      position: absolute;
+      left: 50%;
+      bottom: 62%;
+      transform: translate(-50%, -190%);
+      white-space: nowrap;
+      font-size: 10px;
+      font-weight: 700;
+      color: #f6efdf;
+      background: rgba(9, 33, 25, 0.9);
+      border: 1px solid rgba(246, 239, 223, 0.22);
+      padding: 1px 6px;
+      border-radius: 6px;
+      opacity: 0;
+      transition: opacity 0.15s;
+      pointer-events: none;
+    }
+    .is-crowned .to-flag-cap { opacity: 1; transition-delay: 0.4s; }
+
+    @media (min-width: 640px) {
+      .to-ruler .ruler-cap { top: 1.6em; }
+    }
+    .to-ruler { z-index: 20; }
+
+    /* ── P3: category row fade on narrow screens ── */
+    @media (max-width: 1023px) {
+      .mode-nav {
+        -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18px);
+        mask-image: linear-gradient(to right, transparent 0, #000 18px);
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -363,29 +476,60 @@
     <!-- ── Header ── -->
     <header class="py-3.5 flex flex-wrap items-center justify-between gap-2.5 border-b border-[#f6efdf]/10">
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-[#e8531e] flex items-center justify-center shadow-lg border border-[#f5b82e]/40 shrink-0">
-          <span class="font-serif-ar text-2xl text-[#f6efdf] leading-none pt-1">ت</span>
+        <div class="w-11 h-11 rounded-2xl bg-[#e8531e] flex items-center justify-center shadow-lg border border-[#f5b82e]/40 shrink-0" role="img" aria-label="شعار تافولا — حرف التاء" title="شعار تافولا — حرف التاء">
+          <span class="font-serif-ar text-2xl text-[#f6efdf] leading-none pt-1" aria-hidden="true">ت</span>
         </div>
         <div>
           <div class="flex items-baseline gap-2">
             <h1 class="text-xl sm:text-2xl font-black tracking-tight text-[#f6efdf]">تافولا <span class="text-[#f5b82e] font-serif-ar font-normal">Tavola</span></h1>
             <span class="hidden sm:inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#e8531e]/20 text-[#f5b82e] border border-[#f5b82e]/30">الزقازيق · طعم يحكي حضارة</span>
           </div>
-          <p class="text-[11px] text-[#f6efdf]/65">بجوار بوابة نادي الشرقية · الخط الساخن <span class="font-mono-num text-[#f5b82e]">17432</span></p>
+          <p class="text-[12px] sm:text-[13px] text-[#f6efdf]/90">بجوار بوابة نادي الشرقية · الخط الساخن <a href="tel:17432" class="font-mono-num text-[#f5b82e] underline underline-offset-2 hover:text-[#f6efdf]">17432</a></p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button id="btn-sunday-deal" type="button" class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#e8531e] hover:bg-[#d14716] text-white text-xs font-bold shadow-md transition active:scale-95">
+        <button id="btn-sunday-deal" type="button" aria-haspopup="dialog" class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#e8531e] hover:bg-[#d14716] text-white text-xs font-bold shadow-md transition active:scale-95">
           <span>🔥</span>
-          <span>عرض الأحد: ٢ برجر بـ 160 ج.م</span>
+          <span>عرض الأحد: ٢ برجر بـ 160.00 ج.م</span>
         </button>
 
       </div>
     </header>
 
+    <!-- ── Restaurant Info Strip (P1-10) ── -->
+    <section aria-labelledby="info-heading" class="mt-3">
+      <h2 id="info-heading" class="sr-only">بيانات المطعم والتوصيل</h2>
+      <div class="info-strip">
+        <div class="info-cell">
+          <span aria-hidden="true">🕒</span>
+          <span><b>ساعات العمل:</b> يومياً <span class="ph">12:00 ظهراً – 2:00 صباحاً</span> <span class="ph-flag">بانتظار تأكيد المطعم</span></span>
+        </div>
+        <div class="info-cell">
+          <span aria-hidden="true">🛵</span>
+          <span><b>التوصيل:</b> الزقازيق وضواحيها · رسوم <span class="ph">15.00 ج.م</span> <span class="ph-flag">بانتظار تأكيد المطعم</span></span>
+        </div>
+        <div class="info-cell">
+          <span aria-hidden="true">☎️</span>
+          <span class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <a href="tel:17432" class="font-mono-num">الخط الساخن 17432</a>
+            <a href="https://wa.me/201553706503" target="_blank" rel="noopener" class="font-mono-num">واتساب 01553706503</a>
+            <a href="https://www.google.com/maps/search/?api=1&amp;query=%D8%AA%D8%A7%D9%81%D9%88%D9%84%D8%A7%20%D8%A7%D9%84%D8%B2%D9%82%D8%A7%D8%B2%D9%8A%D9%82" target="_blank" rel="noopener">الموقع على الخريطة</a>
+          </span>
+        </div>
+      </div>
+      <div class="mt-2 flex flex-wrap items-center gap-2">
+        <span class="text-[12px] font-bold text-[#f6efdf]/90">طريقة الاستلام:</span>
+        <div class="method-seg" role="group" aria-label="طريقة الاستلام">
+          <button type="button" data-method="delivery" aria-pressed="true" onclick="setOrderMethod('delivery')">توصيل للمنزل</button>
+          <button type="button" data-method="pickup" aria-pressed="false" onclick="setOrderMethod('pickup')">استلام من الفرع</button>
+        </div>
+        <span id="method-note" class="text-[12px] text-[#f6efdf]/85">العنوان مطلوب · رسوم التوصيل تتأكد من المطعم</span>
+      </div>
+    </section>
+
     <!-- ── Category Mode Switcher ── -->
-    <nav class="py-3 flex items-center gap-2 overflow-x-auto thin-scroll" aria-label="أقسام المنيو التفاعلية">
+    <nav class="mode-nav py-3 flex items-center gap-2 overflow-x-auto thin-scroll" aria-label="أقسام المنيو التفاعلية">
       <button type="button" data-mode="burger" class="mode-tab shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold border transition bg-[#f5b82e] text-[#17201b] border-[#f5b82e] shadow-md">
         <span>🍔</span>
         <span>برجر تافولا</span>
@@ -440,10 +584,10 @@
 
         <div class="bg-[#f6efdf]/5 border border-[#f6efdf]/12 rounded-2xl p-3">
           <div class="flex items-center justify-between mb-2">
-            <span id="presets-heading" class="text-xs font-bold text-[#f5b82e]">جاهز من منيو تافولا (اضغط للتعبئة)</span>
-            <span class="text-[10px] text-[#f6efdf]/55">أسعار المنيو</span>
+            <h2 id="presets-heading" class="text-xs font-bold text-[#f5b82e]">جاهز من منيو تافولا (اضغط للتعبئة)</h2>
+            <span class="text-[11px] text-[#f6efdf]/85">أسعار المنيو</span>
           </div>
-          <div id="presets-list" class="grid grid-cols-2 lg:grid-cols-1 gap-1.5 max-h-[210px] overflow-y-auto thin-scroll pl-1">
+          <div id="presets-list" class="grid grid-cols-2 lg:grid-cols-1 gap-1.5">
           </div>
         </div>
       </div>
@@ -456,6 +600,7 @@
 
           <div id="stage-ruler" class="to-ruler">
             <span id="ruler-value">11.0 سم</span>
+            <span class="ruler-cap">ارتفاع الساندوتش</span>
           </div>
 
           <div id="stage-canvas" class="relative w-full h-full flex items-end justify-center z-10"></div>
@@ -482,7 +627,7 @@
                 تافولا <span class="font-serif-ar font-normal text-[#e8531e]">Tavola</span>
               </p>
               <p class="text-[10px] font-mono-num tracking-wider text-[#17201b]/65 mt-0.5">
-                ORDER #<span id="order-number">042</span> · الزقازيق · توصيل / استلام
+                ORDER #<span id="order-number">042</span> · الزقازيق · <span id="order-method-label">توصيل للمنزل</span>
               </p>
             </div>
 
@@ -491,7 +636,7 @@
                 <span id="receipt-draft-title" class="truncate">قيد التجهيز الآن: برجر تافولا</span>
                 <span id="receipt-draft-metric" class="font-mono-num text-[#17201b]/65 shrink-0">11.0 سم</span>
               </div>
-              <ul id="receipt-draft-lines" class="space-y-1 text-xs max-h-[130px] overflow-y-auto receipt-scroll pl-1"></ul>
+              <ul id="receipt-draft-lines" class="space-y-1 text-xs"></ul>
               <div class="flex items-center justify-between mt-2 pt-1.5 border-t border-[#17201b]/10 text-xs font-bold">
                 <span>سعر الطبق الحالي</span>
                 <span id="receipt-draft-total" class="font-mono-num text-sm">0.00 ج.م</span>
@@ -500,10 +645,10 @@
 
             <div class="py-2.5">
               <div class="flex items-center justify-between text-[11px] font-bold text-[#17201b]/70 mb-1.5">
-                <span>سلة الطلبات المؤكدة (<span id="cart-count">0</span>)</span>
+                <h2 class="text-[12px] font-bold text-[#17201b]/80">سلة الطلبات المؤكدة (<span id="cart-count">0</span>)</h2>
                 <button id="btn-clear-cart" type="button" class="text-[10px] text-[#e5432d] hover:underline hidden">مسح السلة</button>
               </div>
-              <ul id="receipt-cart-lines" class="space-y-1.5 text-xs max-h-[150px] overflow-y-auto receipt-scroll pl-1">
+              <ul id="receipt-cart-lines" class="space-y-1.5 text-xs">
                 <li class="text-[11px] text-[#17201b]/50 italic">اضغط "أضف للطلب" عشان تجمع أكثر من صنف في نفس الفاتورة.</li>
               </ul>
             </div>
@@ -511,7 +656,7 @@
             <div class="mt-1 pt-2.5 border-t-2 border-dashed border-[#17201b]/35 flex items-baseline justify-between">
               <div>
                 <span class="block text-[10px] font-bold uppercase text-[#17201b]/60">الإجمالي الكلي</span>
-                <span class="text-[10px] text-[#17201b]/55">شامل الطبق الحالي + السلة</span>
+                <span id="receipt-grand-note" class="text-[10px] text-[#17201b]/60">مجموع السلة المؤكدة فقط</span>
               </div>
               <b id="receipt-grand-total" class="font-mono-num text-2xl font-extrabold text-[#17201b]">0.00 <span class="text-xs font-sans">ج.م</span></b>
             </div>
@@ -523,8 +668,8 @@
               <span>تأكيد وإرسال الطلب واتساب</span>
             </button>
           </div>
-          <p class="text-center text-[10px] text-[#f6efdf]/55 mt-2">
-            طلب مباشر للمطعم بدون عمولة تطبيقات · واتساب 01553706503
+          <p class="text-center text-[11px] text-[#f6efdf]/85 mt-2">
+            طلب مباشر للمطعم بدون عمولة تطبيقات · <a href="https://wa.me/201553706503" target="_blank" rel="noopener" class="font-mono-num underline underline-offset-2 hover:text-[#f5b82e]">واتساب 01553706503</a>
           </p>
         </div>
       </aside>
@@ -534,8 +679,8 @@
     <section class="mt-6" aria-label="صينية المكونات والاختيارات">
       <div class="to-tray-in rounded-3xl p-2.5 sm:p-3">
         <div class="flex flex-wrap items-center justify-between gap-2 px-2 pb-2">
-          <span id="tray-heading" class="text-xs font-bold text-[#f5b82e]">صينية الطبقات — اضغط للإضافة</span>
-          <span id="tray-hint" class="text-[11px] text-[#f6efdf]/60">اضغط للإضافة · اضغط على البرجر للحذف</span>
+          <h2 id="tray-heading" class="text-xs font-bold text-[#f5b82e]">صينية الطبقات — اضغط للإضافة</h2>
+          <span id="tray-hint" class="text-[12px] text-[#f6efdf]/85">اضغط للإضافة · اضغط على البرجر للحذف</span>
         </div>
         <div id="tray-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-12 gap-1.5"></div>
       </div>
@@ -557,7 +702,7 @@
   </div>
 
   <!-- ── Toast Notification ── -->
-  <div id="toast" role="status" aria-live="polite" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-[#f5b82e] text-[#17201b] font-bold text-xs shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-[-10px] max-w-[90vw] text-center">
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-24 lg:bottom-8 left-1/2 -translate-x-1/2 z-50 px-6 py-3.5 rounded-2xl bg-[#f5b82e] text-[#17201b] font-extrabold text-sm leading-relaxed shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-3 max-w-[92vw] text-center">
     تمت الإضافة بنجاح
   </div>
 
@@ -571,16 +716,18 @@
 
       <div class="space-y-3 text-sm">
         <div>
-          <label class="block text-xs font-bold mb-1">الاسم</label>
-          <input id="cust-name" type="text" placeholder="مثال: أحمد محمد" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#17201b]/20 focus:outline-none focus:border-[#e8531e]" />
+          <label for="cust-name" class="block text-xs font-bold mb-1">الاسم <span class="text-[#e5432d]">*</span></label>
+          <input id="cust-name" type="text" required aria-describedby="err-cust-name" placeholder="مثال: أحمد محمد" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#17201b]/20 focus:outline-none focus:border-[#e8531e]" />
+          <p id="err-cust-name" class="hidden text-[11px] font-bold text-[#e5432d] mt-1" role="alert"></p>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block text-xs font-bold mb-1">رقم الموبايل</label>
-            <input id="cust-phone" type="tel" placeholder="010xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#17201b]/20 focus:outline-none focus:border-[#e8531e]" />
+            <label for="cust-phone" class="block text-xs font-bold mb-1">رقم الموبايل <span class="text-[#e5432d]">*</span></label>
+            <input id="cust-phone" type="tel" inputmode="tel" required aria-describedby="err-cust-phone" placeholder="01xxxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#17201b]/20 focus:outline-none focus:border-[#e8531e]" />
+            <p id="err-cust-phone" class="hidden text-[11px] font-bold text-[#e5432d] mt-1" role="alert"></p>
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1">طريقة الاستلام</label>
+            <label for="cust-method" class="block text-xs font-bold mb-1">طريقة الاستلام</label>
             <select id="cust-method" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#17201b]/20 focus:outline-none focus:border-[#e8531e]">
               <option value="توصيل للمنزل">توصيل للمنزل (الزقازيق)</option>
               <option value="استلام من الفرع">استلام من الفرع (نادي الشرقية)</option>
@@ -588,11 +735,12 @@
           </div>
         </div>
         <div>
-          <label class="block text-xs font-bold mb-1">العنوان بالتفصيل (في حالة التوصيل)</label>
-          <input id="cust-address" type="text" placeholder="مثال: القومية، شارع طلبة عويضة، عمارة ..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#17201b]/20 focus:outline-none focus:border-[#e8531e]" />
+          <label for="cust-address" id="cust-address-label" class="block text-xs font-bold mb-1">العنوان بالتفصيل (مطلوب للتوصيل) <span class="text-[#e5432d]">*</span></label>
+          <input id="cust-address" type="text" aria-describedby="err-cust-address" placeholder="مثال: القومية، شارع طلبة عويضة، عمارة ..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#17201b]/20 focus:outline-none focus:border-[#e8531e]" />
+          <p id="err-cust-address" class="hidden text-[11px] font-bold text-[#e5432d] mt-1" role="alert"></p>
         </div>
         <div>
-          <label class="block text-xs font-bold mb-1">ملاحظات للمطبخ (اختياري)</label>
+          <label for="cust-notes" class="block text-xs font-bold mb-1">ملاحظات للمطبخ (اختياري)</label>
           <input id="cust-notes" type="text" placeholder="مثال: بدون بصل / الصوص في علبة منفصلة" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#17201b]/20 focus:outline-none focus:border-[#e8531e]" />
         </div>
       </div>
@@ -604,6 +752,24 @@
         <button id="btn-copy-order" type="button" class="px-4 py-3 rounded-full border border-[#17201b]/25 hover:bg-[#17201b]/10 text-xs font-bold transition">
           نسخ الطلب
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Sunday Offer Confirm (P0-3) ── -->
+  <div id="sunday-modal" role="dialog" aria-modal="true" aria-labelledby="sunday-title" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+    <div class="bg-[#f6efdf] text-[#17201b] w-full max-w-sm rounded-3xl p-6 shadow-2xl relative">
+      <button id="close-sunday" type="button" aria-label="إغلاق" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-[#17201b]/10 hover:bg-[#17201b]/20 flex items-center justify-center font-bold">✕</button>
+      <p class="text-[11px] font-bold text-[#e8531e] mb-1">عرض الأحد · تأكيد قبل الإضافة</p>
+      <h3 id="sunday-title" class="text-xl font-black mb-2">٢ برجر بـ <span class="font-mono-num">160.00</span> ج.م</h3>
+      <p class="text-xs text-[#17201b]/85 leading-relaxed">
+        العرض = <b>٢ × تافولا كلاسيك كوكتيل (سنجل)</b> — نفس برجر المنيو، بـ 160.00 ج.م بدل <span class="font-mono-num">269.98</span> ج.م.
+      </p>
+      <p class="text-[11px] text-[#17201b]/75 mt-2 leading-relaxed">لو عايز نوع برجر تاني داخل العرض، اكتبه في ملاحظات الطلب وهنأكده معاك.</p>
+      <p class="text-[11px] text-[#17201b]/75 mt-2 leading-relaxed">مفيش حاجة هتتضاف للسلة غير لما تضغط «أضف العرض».</p>
+      <div class="mt-4 flex gap-2">
+        <button id="btn-sunday-confirm" type="button" class="flex-1 py-3 rounded-full btn-orange font-extrabold text-sm">أضف العرض للفاتورة</button>
+        <button id="btn-sunday-cancel" type="button" class="px-4 py-3 rounded-full border border-[#17201b]/25 hover:bg-[#17201b]/10 font-bold text-xs">إلغاء</button>
       </div>
     </div>
   </div>
@@ -660,7 +826,7 @@
       top: { img: "bun-top.webp", local: false, w: 0.99, ratio: 0.399, sink: 0.07 },
     };
     const BUN_CM = 11;
-    const LID_GAP = 0.2;
+    const LID_GAP = 0.012;
     const TOP_H = BUN.top.w * BUN.top.ratio;
 
     const BURGER_LAYERS = [
@@ -717,9 +883,9 @@
       { id: "hawawshi", name: "رغيف حواوشي", price: 59.99, grams: 200, serves: 1, img: "piece-hawawshi.webp" },
     ];
     const GRILL_TRAYS = [
-      { id: "tray-elya", name: "صنية العلية مضغوط", price: 700, grams: 1600, serves: 4, note: "نص مضغوط أوريجنال + نص تندوري + طلب مضغوط لحم + أرز وسلطات", imgs: ["plate-rice.webp", "chicken-orig-half.webp", "chicken-tandoori-half.webp", "meat-madghout.webp"] },
-      { id: "tray-damar", name: "صنية الدمار مشويات", price: 650, grams: 1500, serves: 4, note: "نص دجاج مشوي + ربع كفتة + ربع شيش + 2 حواوشي + أرز وعيش وسلطات", imgs: ["plate-rice.webp", "chicken-grilled-half.webp", "piece-kofta.webp", "piece-shish.webp", "piece-hawawshi.webp"] },
-      { id: "tray-tavola10", name: "صنية تافولا 10 أفراد", price: 1200, grams: 3500, serves: 10, note: "فرخة كاملة + كفتة + 4 كباب + 10 شيش + 2 حواوشي + 2 كيلو رز + 10 عيش", imgs: ["plate-rice.webp", "chicken-grilled-half.webp", "piece-kofta.webp", "piece-kebab.webp", "piece-shish.webp", "piece-tarb.webp", "piece-hawawshi.webp"] },
+      { id: "tray-elya", name: "صينية العيلة مضغوط", price: 700, grams: 1600, serves: 4, note: "نص مضغوط أوريجنال + نص تندوري + طلب مضغوط لحم + أرز وسلطات", imgs: ["plate-rice.webp", "chicken-orig-half.webp", "chicken-tandoori-half.webp", "meat-madghout.webp"] },
+      { id: "tray-damar", name: "صينية الدمار مشويات", price: 650, grams: 1500, serves: 4, note: "نص دجاج مشوي + ربع كفتة + ربع شيش + 2 حواوشي + أرز وعيش وسلطات", imgs: ["plate-rice.webp", "chicken-grilled-half.webp", "piece-kofta.webp", "piece-shish.webp", "piece-hawawshi.webp"] },
+      { id: "tray-tavola10", name: "صينية تافولا 10 أفراد", price: 1200, grams: 3500, serves: 10, note: "فرخة كاملة + كفتة + 4 كباب + 10 شيش + 2 حواوشي + 2 كيلو رز + 10 عيش", imgs: ["plate-rice.webp", "chicken-grilled-half.webp", "piece-kofta.webp", "piece-kebab.webp", "piece-shish.webp", "piece-tarb.webp", "piece-hawawshi.webp"] },
     ];
 
     // ── 4. CREPES & SANDWICHES DATA ──
@@ -766,11 +932,13 @@
     // ── GLOBAL APPLICATION STATE ──
     const state = {
       mode: "burger",
-      orderNo: 42,
+      orderNo: readOrderSeq(),
+      method: "delivery",
       cart: [],
       burger: {
         nextKey: 10,
         presetName: null,
+        presetPrice: null,
         pieces: [
           { key: 1, id: "beef", delay: 180 },
           { key: 2, id: "cheese", delay: 340 },
@@ -801,7 +969,20 @@
       },
     };
 
-    const egp = (n) => `${Number(n).toFixed(2)} ج.م`;
+    const fmt = (n) => Number(n).toFixed(2);
+    const egp = (n) => `${fmt(n)} ج.م`;
+    const DELIVERY_METHOD = { delivery: "توصيل للمنزل", pickup: "استلام من الفرع" };
+
+    // P0-4: the order number is a real, persisted counter — it moves only on a submitted order.
+    function readOrderSeq() {
+      try {
+        const v = parseInt(localStorage.getItem("tavola_order_seq") || "", 10);
+        return Number.isFinite(v) && v > 0 ? v : 42;
+      } catch { return 42; }
+    }
+    function writeOrderSeq(v) {
+      try { localStorage.setItem("tavola_order_seq", String(v)); } catch {}
+    }
     const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     // ── ANIMATED ROLLING COUNTERS (ease-out cubic) ──
@@ -843,13 +1024,20 @@
     function showToast(msg) {
       const t = document.getElementById("toast");
       t.textContent = msg;
-      t.classList.remove("opacity-0", "translate-y-[-10px]");
+      t.classList.remove("opacity-0", "translate-y-3");
       t.classList.add("opacity-100", "translate-y-0");
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => {
-        t.classList.add("opacity-0", "translate-y-[-10px]");
+        t.classList.add("opacity-0", "translate-y-3");
         t.classList.remove("opacity-100", "translate-y-0");
       }, 2200);
+    }
+
+    function draftDetails(draft) {
+      return draft.lines
+        .filter(l => l.label !== draft.title)
+        .map(l => l.label)
+        .join(" · ");
     }
 
     function setLastNote(title, body) {
@@ -896,26 +1084,39 @@
           if (found) found.qty++;
           else grouped.push({ id: d.id, name: d.name, qty: 1, price: d.price });
         }
-        const lines = [{ label: BUN.name, price: BUN.price }];
-        grouped.forEach(g => {
-          lines.push({
-            label: g.qty > 1 ? `${g.name} ×${g.qty}` : g.name,
-            price: g.qty * g.price,
-            removeBurgerId: g.id,
+        const comboLines = state.burger.combo ? [{ label: "كومبو (بطاطس + مشروب)", price: 69.99 }] : [];
+        const presetPrice = state.burger.presetPrice;
+        let lines;
+        if (presetPrice != null) {
+          // P0-1: a menu preset always charges exactly its advertised menu price.
+          lines = [
+            { label: state.burger.presetName, price: presetPrice },
+            { label: `الطبقات: ${live.map(p => BURGER_BY_ID[p.id].name).join(" + ")}`, price: 0 },
+            ...comboLines,
+          ];
+        } else {
+          lines = [{ label: BUN.name, price: BUN.price }];
+          grouped.forEach(g => {
+            lines.push({
+              label: g.qty > 1 ? `${g.name} ×${g.qty}` : g.name,
+              price: g.qty * g.price,
+              removeBurgerId: g.id,
+            });
           });
-        });
-        if (state.burger.combo) {
-          lines.push({ label: "كومبو (بطاطس + مشروب)", price: 69.99 });
+          lines.push(...comboLines);
         }
-        const rawTotal = lines.reduce((s, l) => s + l.price, 0);
+        // P0-5: one source of truth — the dish price is always the sum of the listed lines.
+        // A reset burger is the bun alone, so it reads 25.00, not 0.00.
+        const total = lines.reduce((s, l) => s + l.price, 0);
         return {
           title: state.burger.presetName || `برجر تافولا مخصص (${live.length} طبقات)`,
           metric: `${cmNum.toFixed(1)} سم`,
           metricNum: cmNum,
           metricKind: "cm",
           lines,
-          total: live.length === 0 ? 0 : rawTotal,
+          total,
           canAdd: live.length > 0,
+          isPreset: presetPrice != null,
         };
       }
 
@@ -967,7 +1168,7 @@
         const total = lines.reduce((s, l) => s + l.price, 0);
         const approxServes = grams === 0 ? 0 : Math.max(1, Math.round(serves));
         return {
-          title: `صنية مشويات مخصصة (${approxServes} أفراد)`,
+          title: `صينية مشويات مخصصة (${approxServes} أفراد)`,
           metric: formatGramsMetric(grams),
           metricNum: grams,
           serves: approxServes,
@@ -1021,8 +1222,11 @@
 
     function renderReceipt() {
       const draft = getDraftSummary();
+      const pinned = state.mode === "burger" && state.burger.crowned;
       document.getElementById("order-number").textContent = String(state.orderNo).padStart(3, "0");
-      document.getElementById("receipt-draft-title").textContent = `قيد التجهيز: ${draft.title}`;
+      document.getElementById("receipt-draft-title").textContent = pinned
+        ? `تمت الإضافة للسلة: ${draft.title}`
+        : `قيد التجهيز: ${draft.title}`;
 
       const metricEl = document.getElementById("receipt-draft-metric");
       if (draft.metricKind === "cm") {
@@ -1039,9 +1243,18 @@
         metricEl.textContent = draft.metric;
       }
 
-      animateCounter("draft-total", draft.total, (el, v) => {
-        el.textContent = egp(v);
-      }, document.getElementById("receipt-draft-total"), 340);
+      const draftTotalEl = document.getElementById("receipt-draft-total");
+      if (pinned) {
+        // P0-2: the pinned dish already lives in the cart — never charge it twice.
+        counterStore["draft-total"] = { current: 0, raf: null };
+        draftTotalEl.textContent = "مضاف للسلة ✓";
+        draftTotalEl.classList.add("text-[#16a34a]");
+      } else {
+        draftTotalEl.classList.remove("text-[#16a34a]");
+        animateCounter("draft-total", draft.total, (el, v) => {
+          el.textContent = egp(v);
+        }, draftTotalEl, 340);
+      }
 
       const draftUl = document.getElementById("receipt-draft-lines");
       if (draft.lines.length === 0) {
@@ -1051,8 +1264,8 @@
           <li class="flex items-center justify-between gap-2">
             <span class="truncate">${l.label}</span>
             <div class="flex items-center gap-1.5 shrink-0">
-              ${l.removeBurgerId ? `<button type="button" onclick="removeBurgerById('${l.removeBurgerId}')" class="w-4 h-4 rounded-full border border-[#17201b]/30 text-[10px] leading-none hover:bg-[#17201b] hover:text-[#f6efdf]">−</button>` : ""}
-              ${l.removeGrillId ? `<button type="button" onclick="removeGrillById('${l.removeGrillId}')" class="w-4 h-4 rounded-full border border-[#17201b]/30 text-[10px] leading-none hover:bg-[#17201b] hover:text-[#f6efdf]">−</button>` : ""}
+              ${l.removeBurgerId ? `<button type="button" onclick="removeBurgerById('${l.removeBurgerId}')" aria-label="إزالة ${l.label}" title="إزالة ${l.label}" class="w-11 h-11 shrink-0 rounded-full border border-[#17201b]/35 text-base leading-none flex items-center justify-center hover:bg-[#17201b] hover:text-[#f6efdf]">−</button>` : ""}
+              ${l.removeGrillId ? `<button type="button" onclick="removeGrillById('${l.removeGrillId}')" aria-label="إزالة ${l.label}" title="إزالة ${l.label}" class="w-11 h-11 shrink-0 rounded-full border border-[#17201b]/35 text-base leading-none flex items-center justify-center hover:bg-[#17201b] hover:text-[#f6efdf]">−</button>` : ""}
               <b class="font-mono-num font-semibold">${l.price > 0 ? l.price.toFixed(2) : "مجاني"}</b>
             </div>
           </li>
@@ -1074,14 +1287,21 @@
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <b class="font-mono-num text-xs">${c.total.toFixed(2)}</b>
-              <button type="button" onclick="removeCartItem(${idx})" aria-label="حذف" class="w-4 h-4 rounded-full bg-[#e5432d]/15 text-[#e5432d] text-[10px] font-bold hover:bg-[#e5432d] hover:text-white">✕</button>
+              <button type="button" onclick="removeCartItem(${idx})" aria-label="حذف ${c.title}" title="حذف ${c.title}" class="w-11 h-11 shrink-0 rounded-full bg-[#e5432d]/15 text-[#e5432d] text-sm font-bold flex items-center justify-center hover:bg-[#e5432d] hover:text-white">✕</button>
             </div>
           </li>
         `).join("");
       }
 
       const cartTotal = state.cart.reduce((s, c) => s + c.total, 0);
-      const grandTotal = cartTotal + draft.total;
+      // P0-2: grand total = cart lines only. A pinned dish is already in the cart.
+      const grandTotal = cartTotal + (pinned ? 0 : draft.total);
+      const grandNote = document.getElementById("receipt-grand-note");
+      if (grandNote) {
+        grandNote.textContent = pinned || state.cart.length > 0
+          ? "مجموع السلة المؤكدة فقط"
+          : "الطبق الحالي + السلة";
+      }
 
       animateCounter("grand-total", grandTotal, (el, v) => {
         el.innerHTML = `${v.toFixed(2)} <span class="text-xs font-sans">ج.م</span>`;
@@ -1132,7 +1352,7 @@
         presetsList.innerHTML = BURGER_PRESETS.map((p, i) => `
           <button type="button" onclick="applyBurgerPreset(${i})" class="text-right p-2 rounded-xl ${state.burger.presetName === p.name ? 'bg-[#f5b82e]/20 border-[#f5b82e]' : 'bg-[#f6efdf]/5 border-[#f6efdf]/10'} hover:bg-[#f6efdf]/12 border transition flex items-center justify-between gap-2">
             <span class="text-xs font-bold truncate">${p.name}</span>
-            <span class="font-mono-num text-[11px] text-[#f5b82e] shrink-0">${p.price} ج.م</span>
+            <span class="font-mono-num text-[11px] text-[#f5b82e] shrink-0">${fmt(p.price)} ج.م</span>
           </button>
         `).join("");
       } else if (state.mode === "madghout") {
@@ -1144,25 +1364,25 @@
         presetsList.innerHTML = MADGHOUT_ITEMS.slice(0, 6).map(m => `
           <button type="button" onclick="selectMadghout('${m.id}')" class="text-right p-2 rounded-xl ${state.madghout.selectedId === m.id ? 'bg-[#f5b82e]/20 border-[#f5b82e]' : 'bg-[#f6efdf]/5 border-[#f6efdf]/10'} hover:bg-[#f6efdf]/12 border transition flex items-center justify-between gap-2">
             <span class="flex items-center gap-2 min-w-0">
-              <img src="${imgUrl(m.img)}" alt="" class="w-7 h-7 object-contain shrink-0" />
+              <img src="${imgUrl(m.img)}" alt="" loading="lazy" decoding="async" class="w-7 h-7 object-contain shrink-0" />
               <span class="text-xs font-bold truncate">${m.name}</span>
             </span>
-            <span class="font-mono-num text-[11px] text-[#f5b82e] shrink-0">${m.price} ج.م</span>
+            <span class="font-mono-num text-[11px] text-[#f5b82e] shrink-0">${fmt(m.price)} ج.م</span>
           </button>
         `).join("");
       } else if (state.mode === "grills") {
         eyebrow.textContent = "مشويات بالوزن · صواني العيلة والصحبة";
-        title.innerHTML = `صنية <span class="font-serif-ar font-normal text-[#f5b82e]">المشويات.</span>`;
+        title.innerHTML = `صينية <span class="font-serif-ar font-normal text-[#f5b82e]">المشويات.</span>`;
         sub.textContent = "كوّن صينيتك بالربع والنص والكيلو أو بالقطعة، وتابع الوزن وعدد الأفراد لحظياً على الميزان.";
         presetsHeading.textContent = "صواني تافولا الجاهزة (للعيلة)";
-        primaryText.textContent = "أضف الصنية للطلب +";
+        primaryText.textContent = "أضف الصينية للطلب +";
         presetsList.innerHTML = GRILL_TRAYS.map(t => `
           <button type="button" onclick="selectGrillTray('${t.id}')" class="text-right p-2 rounded-xl ${state.grills.activeTrayId === t.id ? 'bg-[#f5b82e]/20 border-[#f5b82e]' : 'bg-[#f6efdf]/5 border-[#f6efdf]/10'} hover:bg-[#f6efdf]/12 border transition flex items-center justify-between gap-2">
             <div class="min-w-0">
               <span class="block text-xs font-bold truncate">👑 ${t.name}</span>
               <span class="block text-[10px] text-[#f6efdf]/60 truncate">تكفي ${t.serves} أفراد</span>
             </div>
-            <span class="font-mono-num text-[11px] text-[#f5b82e] shrink-0">${t.price} ج.م</span>
+            <span class="font-mono-num text-[11px] text-[#f5b82e] shrink-0">${fmt(t.price)} ج.م</span>
           </button>
         `).join("");
       } else if (state.mode === "crepe") {
@@ -1174,10 +1394,10 @@
         presetsList.innerHTML = CREPE_ITEMS.filter(c => c.isSandwich).map(c => `
           <button type="button" onclick="selectCrepe('${c.id}')" class="text-right p-2 rounded-xl ${state.crepe.selectedId === c.id ? 'bg-[#f5b82e]/20 border-[#f5b82e]' : 'bg-[#f6efdf]/5 border-[#f6efdf]/10'} hover:bg-[#f6efdf]/12 border transition flex items-center justify-between gap-2">
             <span class="flex items-center gap-2 min-w-0">
-              <img src="${imgUrl(c.img)}" alt="" class="w-7 h-7 object-contain shrink-0" />
+              <img src="${imgUrl(c.img)}" alt="" loading="lazy" decoding="async" class="w-7 h-7 object-contain shrink-0" />
               <span class="text-xs font-bold truncate">${c.name}</span>
             </span>
-            <span class="font-mono-num text-[11px] text-[#f5b82e] shrink-0">${c.triPrice} ج.م</span>
+            <span class="font-mono-num text-[11px] text-[#f5b82e] shrink-0">${fmt(c.triPrice)} ج.م</span>
           </button>
         `).join("");
       } else {
@@ -1189,10 +1409,10 @@
         presetsList.innerHTML = BOWL_ITEMS.filter(b => b.kind === "pasta").map(b => `
           <button type="button" onclick="selectBowl('${b.id}')" class="text-right p-2 rounded-xl ${state.bowls.selectedId === b.id ? 'bg-[#f5b82e]/20 border-[#f5b82e]' : 'bg-[#f6efdf]/5 border-[#f6efdf]/10'} hover:bg-[#f6efdf]/12 border transition flex items-center justify-between gap-2">
             <span class="flex items-center gap-2 min-w-0">
-              <img src="${imgUrl(b.baseImg)}" alt="" class="w-7 h-7 object-contain shrink-0" />
+              <img src="${imgUrl(b.baseImg)}" alt="" loading="lazy" decoding="async" class="w-7 h-7 object-contain shrink-0" />
               <span class="text-xs font-bold truncate">${b.name}</span>
             </span>
-            <span class="font-mono-num text-[11px] text-[#f5b82e] shrink-0">${b.price} ج.م</span>
+            <span class="font-mono-num text-[11px] text-[#f5b82e] shrink-0">${fmt(b.price)} ج.م</span>
           </button>
         `).join("");
       }
@@ -1222,6 +1442,7 @@
             <div class="to-piece to-lid" id="burger-lid-el" style="--w:${BUN.top.w};--b:${lidAt.toFixed(4)};--z:60;">
               <img src="${imgUrl(BUN.top.img, false)}" alt="خبز علوي" draggable="false" />
               <span class="to-pick"><i></i></span>
+              <span class="to-flag-cap">علم تافولا</span>
             </div>
           </div>
           <div id="burger-combo-el" class="pointer-events-none"></div>
@@ -1258,7 +1479,7 @@
           stackEl.insertBefore(btn, lidEl);
         }
         btn.classList.toggle("is-leaving", Boolean(p.leaving));
-        btn.style.setProperty("--w", d.w);
+        btn.style.setProperty("--w", Math.min(d.w, 0.97));
         btn.style.setProperty("--b", at[i].toFixed(4));
         btn.style.setProperty("--z", i + 1);
         btn.style.setProperty("--tilt", `${tilt}deg`);
@@ -1347,35 +1568,41 @@
         const meatItems = hasRiceBed ? displayItems.slice(1) : displayItems;
 
         const meatSpots = [
-          { x: 50, y: 31, w: 36, r: -4 },
-          { x: 30, y: 58, w: 33, r: -14 },
-          { x: 70, y: 58, w: 33, r: 12 },
-          { x: 50, y: 74, w: 31, r: 5 },
-          { x: 24, y: 36, w: 28, r: -18 },
-          { x: 76, y: 36, w: 28, r: 16 },
-          { x: 50, y: 50, w: 30, r: 0 },
+          { x: 50, y: 29, w: 46, r: -4 },
+          { x: 28, y: 57, w: 42, r: -14 },
+          { x: 72, y: 57, w: 42, r: 12 },
+          { x: 50, y: 77, w: 39, r: 5 },
+          { x: 22, y: 34, w: 35, r: -18 },
+          { x: 78, y: 34, w: 35, r: 16 },
+          { x: 50, y: 50, w: 37, r: 0 },
         ];
 
         const customSpots = [
-          { x: 50, y: 50, w: 37, r: 0 },
-          { x: 31, y: 35, w: 33, r: -12 },
-          { x: 69, y: 35, w: 33, r: 12 },
-          { x: 31, y: 66, w: 33, r: 10 },
-          { x: 69, y: 66, w: 33, r: -10 },
-          { x: 50, y: 24, w: 29, r: 4 },
-          { x: 50, y: 76, w: 30, r: -5 },
-          { x: 22, y: 50, w: 27, r: -16 },
-          { x: 78, y: 50, w: 27, r: 16 },
+          { x: 50, y: 50, w: 47, r: 0 },
+          { x: 29, y: 32, w: 42, r: -12 },
+          { x: 71, y: 32, w: 42, r: 12 },
+          { x: 29, y: 69, w: 42, r: 10 },
+          { x: 71, y: 69, w: 42, r: -10 },
+          { x: 50, y: 21, w: 37, r: 4 },
+          { x: 50, y: 79, w: 38, r: -5 },
+          { x: 20, y: 50, w: 34, r: -16 },
+          { x: 80, y: 50, w: 34, r: 16 },
         ];
 
-        const activeSpots = hasRiceBed ? meatSpots : customSpots;
+        // P1-8: a plate with one or two items must not read as an empty tray.
+        const fewSpots = meatItems.length === 1
+          ? [{ x: 50, y: 50, w: 70, r: -3 }]
+          : meatItems.length === 2
+            ? [{ x: 50, y: 33, w: 58, r: -5 }, { x: 50, y: 68, w: 58, r: 6 }]
+            : null;
+        const activeSpots = fewSpots || (hasRiceBed ? meatSpots : customSpots);
 
         canvas.innerHTML = `
           <div class="relative w-[330px] sm:w-[375px] h-[275px] flex items-center justify-center mb-1">
             <div class="absolute top-0 left-0 bg-[#092119]/95 border border-[#f5b82e]/55 px-3 py-1.5 rounded-2xl text-center shadow-xl z-30">
               <span class="block text-[9px] text-[#f6efdf]/70">الميزان</span>
               <span id="grills-scale-value" class="font-mono-num text-xs font-extrabold text-[#f5b82e] block">${formatGramsMetric(draft.metricNum)}</span>
-              <span class="block text-[9px] text-[#f6efdf]/65">${draft.serves ? `تكفي ${draft.serves} أفراد` : "صنية فارغة"}</span>
+              <span class="block text-[9px] text-[#f6efdf]/65">${draft.serves ? `تكفي ${draft.serves} أفراد` : "صينية فارغة"}</span>
             </div>
 
             <div class="w-[244px] h-[244px] sm:w-[274px] sm:h-[274px] rounded-full bg-gradient-to-br from-[#e7decb] via-[#b89763] to-[#5c4829] p-2.5 shadow-[0_24px_38px_rgba(0,0,0,0.58)] border border-[#f5b82e]/50 flex items-center justify-center relative">
@@ -1390,7 +1617,7 @@
                 ` : ""}
 
                 ${displayItems.length === 0
-                  ? `<div class="w-full h-full flex items-center justify-center text-xs text-[#f6efdf]/55 text-center px-6">اضغط على المشويات تحت<br/>عشان تملى الصنية 🔥</div>`
+                  ? `<div class="w-full h-full flex items-center justify-center text-xs text-[#f6efdf]/55 text-center px-6">اضغط على المشويات تحت<br/>عشان تملى الصينية 🔥</div>`
                   : meatItems.slice(0, activeSpots.length).map((it, idx) => {
                       const sp = activeSpots[idx];
                       return `
@@ -1545,13 +1772,13 @@
           const isTri = state.crepe.shape !== "roll";
           box.innerHTML = `
             <button type="button" onclick="setCrepeShape('triangle')" class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${isTri ? 'bg-[#f5b82e] text-[#17201b] border-[#f5b82e]' : 'bg-[#f6efdf]/5 border-[#f6efdf]/20 hover:bg-[#f6efdf]/12'}">
-              📐 مثلث (${item.triPrice} ج.م)
+              📐 مثلث (${fmt(item.triPrice)} ج.م)
             </button>
             <button type="button" onclick="setCrepeShape('roll')" class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${!isTri ? 'bg-[#f5b82e] text-[#17201b] border-[#f5b82e]' : 'bg-[#f6efdf]/5 border-[#f6efdf]/20 hover:bg-[#f6efdf]/12'}">
-              🌯 رول (${item.rollPrice} ج.م)
+              🌯 رول (${fmt(item.rollPrice)} ج.م)
             </button>
             <button type="button" onclick="toggleCrepeCone()" class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${isTri && state.crepe.addCone ? 'bg-[#e8531e] text-white border-[#e8531e]' : 'bg-[#f6efdf]/5 border-[#f6efdf]/20 hover:bg-[#f6efdf]/12'}">
-              🧀 إضافة كونو مقرمش (+25 ج.م)
+              🧀 إضافة كونو مقرمش (+25.00 ج.م)
             </button>
           `;
         }
@@ -1568,19 +1795,26 @@
 
       if (state.mode === "burger") {
         heading.textContent = "صينية طبقات البرجر — اضغط لإسقاط الطبقة";
-        hint.textContent = "اضغط على الطبقة للإضافة · اضغط على البرجر لإزالتها";
+        if (state.burger.crowned) {
+          hint.textContent = "تم التثبيت — اضغط «أضف برجر آخر +» لبدء برجر جديد";
+          hint.className = "text-[12px] font-bold text-[#f5b82e]";
+        } else {
+          hint.textContent = "اضغط على الطبقة للإضافة · اضغط على البرجر لإزالتها";
+          hint.className = "text-[12px] text-[#f6efdf]/85";
+        }
         const counts = {};
         state.burger.pieces.filter(p => !p.leaving).forEach(p => counts[p.id] = (counts[p.id] || 0) + 1);
 
         grid.className = "grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-10 gap-1.5";
         grid.innerHTML = BURGER_LAYERS.map(l => `
-          <button type="button" onclick="addBurgerLayer('${l.id}')" ${state.burger.crowned ? 'disabled' : ''}
+          <button type="button" onclick="addBurgerLayer('${l.id}')" aria-label="${l.name} — ${fmt(l.price)} ج.م"
+            ${state.burger.crowned ? 'disabled aria-disabled="true" title="البرجر متثبت — اضغط «أضف برجر آخر» الأول"' : ''}
             class="to-tile relative flex flex-col items-center gap-1 p-2 rounded-2xl border border-transparent text-center ${counts[l.id] ? 'is-on' : ''}">
             <div class="h-10 w-full flex items-center justify-center">
-              <img src="${imgUrl(l.img, l.local)}" alt="${l.name}" class="max-h-10 max-w-[80%] object-contain drop-shadow-md" draggable="false" />
+              <img src="${imgUrl(l.img, l.local)}" alt="" loading="lazy" decoding="async" class="max-h-10 max-w-[80%] object-contain drop-shadow-md" draggable="false" />
             </div>
             <span class="text-[11px] font-bold leading-tight line-clamp-1">${l.name}</span>
-            <span class="font-mono-num text-[10px] text-[#f6efdf]/65">${l.price} ج.م</span>
+            <span class="font-mono-num text-[10px] text-[#f6efdf]/65">${fmt(l.price)} ج.م</span>
             ${counts[l.id] ? `<span class="absolute top-1.5 left-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#f5b82e] text-[#17201b] font-mono-num text-[10px] font-bold flex items-center justify-center">${counts[l.id]}</span>` : ""}
           </button>
         `).join("");
@@ -1592,32 +1826,32 @@
         hint.textContent = "اضغط لتبديل الوجبة داخل بوكس تافولا";
         grid.className = "grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-1.5";
         grid.innerHTML = MADGHOUT_ITEMS.map(m => `
-          <button type="button" onclick="selectMadghout('${m.id}')"
+          <button type="button" onclick="selectMadghout('${m.id}')" aria-label="${m.name} — ${fmt(m.price)} ج.م"
             class="to-tile relative flex flex-col items-center gap-1 p-2 rounded-2xl border border-transparent text-center ${state.madghout.selectedId === m.id ? 'is-on' : ''}">
             <div class="h-11 w-full flex items-center justify-center">
-              <img src="${imgUrl(m.img)}" alt="${m.name}" class="max-h-11 max-w-[85%] object-contain drop-shadow-md" draggable="false" />
+              <img src="${imgUrl(m.img)}" alt="" loading="lazy" decoding="async" class="max-h-11 max-w-[85%] object-contain drop-shadow-md" draggable="false" />
             </div>
             <span class="text-[11px] font-bold leading-tight line-clamp-1">${m.name}</span>
-            <span class="font-mono-num text-[10px] text-[#f5b82e]">${m.price} ج.م</span>
+            <span class="font-mono-num text-[10px] text-[#f5b82e]">${fmt(m.price)} ج.م</span>
           </button>
         `).join("");
         return;
       }
 
       if (state.mode === "grills") {
-        heading.textContent = "أضف مشويات بالوزن أو بالقطعة المختارة للصنية";
-        hint.textContent = "اضغط للإضافة · اضغط على القطعة داخل الصنية لحذفها";
+        heading.textContent = "أضف مشويات بالوزن أو بالقطعة المختارة للصينية";
+        hint.textContent = "اضغط للإضافة · اضغط على القطعة داخل الصينية لحذفها";
         const counts = {};
         state.grills.items.forEach(id => counts[id] = (counts[id] || 0) + 1);
         grid.className = "grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-1.5";
         grid.innerHTML = GRILL_PIECES.map(p => `
-          <button type="button" onclick="addGrillPiece('${p.id}')"
+          <button type="button" onclick="addGrillPiece('${p.id}')" aria-label="${p.name} — ${fmt(p.price)} ج.م"
             class="to-tile relative flex flex-col items-center gap-1 p-2 rounded-2xl border border-transparent text-center ${!state.grills.activeTrayId && counts[p.id] ? 'is-on' : ''}">
             <div class="h-11 w-full flex items-center justify-center">
-              <img src="${imgUrl(p.img)}" alt="${p.name}" class="max-h-11 max-w-[85%] object-contain drop-shadow-md" draggable="false" />
+              <img src="${imgUrl(p.img)}" alt="" loading="lazy" decoding="async" class="max-h-11 max-w-[85%] object-contain drop-shadow-md" draggable="false" />
             </div>
             <span class="text-[11px] font-bold leading-tight line-clamp-1">${p.name}</span>
-            <span class="font-mono-num text-[10px] text-[#f5b82e]">${p.price} ج.م</span>
+            <span class="font-mono-num text-[10px] text-[#f5b82e]">${fmt(p.price)} ج.م</span>
             ${!state.grills.activeTrayId && counts[p.id] ? `<span class="absolute top-1.5 left-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#f5b82e] text-[#17201b] font-mono-num text-[10px] font-bold flex items-center justify-center">${counts[p.id]}</span>` : ""}
           </button>
         `).join("");
@@ -1631,25 +1865,25 @@
         const crepesOnly = CREPE_ITEMS.filter(c => !c.isSandwich);
         grid.innerHTML = [
           ...crepesOnly.map(c => `
-            <button type="button" onclick="selectCrepe('${c.id}')"
+            <button type="button" onclick="selectCrepe('${c.id}')" aria-label="${c.name} — ${fmt(c.triPrice)} ج.م"
               class="to-tile relative flex flex-col items-center gap-1 p-2 rounded-2xl border border-transparent text-center ${state.crepe.selectedId === c.id ? 'is-on' : ''}">
               <div class="h-10 w-full flex items-center justify-center">
-                <img src="${imgUrl(c.img)}" alt="${c.name}" class="max-h-10 max-w-[80%] object-contain drop-shadow-md" draggable="false" />
+                <img src="${imgUrl(c.img)}" alt="" loading="lazy" decoding="async" class="max-h-10 max-w-[80%] object-contain drop-shadow-md" draggable="false" />
               </div>
               <span class="text-[11px] font-bold leading-tight line-clamp-1">${c.name}</span>
-              <span class="font-mono-num text-[10px] text-[#f5b82e]">${c.triPrice} ج.م</span>
+              <span class="font-mono-num text-[10px] text-[#f5b82e]">${fmt(c.triPrice)} ج.م</span>
             </button>
           `),
           ...CREPE_EXTRAS.map(ex => {
             const on = state.crepe.extras.includes(ex.id);
             return `
-              <button type="button" onclick="toggleCrepeExtra('${ex.id}')"
+              <button type="button" onclick="toggleCrepeExtra('${ex.id}')" aria-label="إضافة ${ex.name} — ${fmt(ex.price)} ج.م" aria-pressed="${on}"
                 class="to-tile relative flex flex-col items-center gap-1 p-2 rounded-2xl border border-[#f5b82e]/25 bg-[#f5b82e]/5 text-center ${on ? 'is-on' : ''}">
                 <div class="h-10 w-full flex items-center justify-center">
-                  <img src="${imgUrl(ex.img)}" alt="${ex.name}" class="max-h-10 max-w-[80%] object-contain drop-shadow-md" draggable="false" />
+                  <img src="${imgUrl(ex.img)}" alt="" loading="lazy" decoding="async" class="max-h-10 max-w-[80%] object-contain drop-shadow-md" draggable="false" />
                 </div>
                 <span class="text-[11px] font-bold leading-tight line-clamp-1">+ ${ex.name}</span>
-                <span class="font-mono-num text-[10px] text-[#f6efdf]/75">+${ex.price} ج.م</span>
+                <span class="font-mono-num text-[10px] text-[#f6efdf]/75">+${fmt(ex.price)} ج.م</span>
                 ${on ? `<span class="absolute top-1.5 left-1.5 w-4 h-4 rounded-full bg-[#f5b82e] text-[#17201b] text-[10px] font-bold flex items-center justify-center">✓</span>` : ""}
               </button>`;
           })
@@ -1662,25 +1896,25 @@
       grid.className = "grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-1.5";
       grid.innerHTML = [
         ...BOWL_ITEMS.filter(b => b.kind === "rizo").map(b => `
-          <button type="button" onclick="selectBowl('${b.id}')"
+          <button type="button" onclick="selectBowl('${b.id}')" aria-label="${b.name} — ${fmt(b.price)} ج.م"
             class="to-tile relative flex flex-col items-center gap-1 p-2 rounded-2xl border border-transparent text-center ${state.bowls.selectedId === b.id ? 'is-on' : ''}">
             <div class="h-10 w-full flex items-center justify-center">
-              <img src="${imgUrl(b.topImg)}" alt="${b.name}" class="max-h-10 max-w-[80%] object-contain drop-shadow-md" draggable="false" />
+              <img src="${imgUrl(b.topImg)}" alt="" loading="lazy" decoding="async" class="max-h-10 max-w-[80%] object-contain drop-shadow-md" draggable="false" />
             </div>
             <span class="text-[11px] font-bold leading-tight line-clamp-1">${b.name}</span>
-            <span class="font-mono-num text-[10px] text-[#f5b82e]">${b.price} ج.م</span>
+            <span class="font-mono-num text-[10px] text-[#f5b82e]">${fmt(b.price)} ج.م</span>
           </button>
         `),
         ...SIDES_ADDONS.map(s => {
           const on = state.bowls.sides.includes(s.id);
           return `
-            <button type="button" onclick="toggleBowlSide('${s.id}')"
+            <button type="button" onclick="toggleBowlSide('${s.id}')" aria-label="إضافة ${s.name} — ${fmt(s.price)} ج.م" aria-pressed="${on}"
               class="to-tile relative flex flex-col items-center gap-1 p-2 rounded-2xl border border-[#f6efdf]/15 bg-[#f6efdf]/5 text-center ${on ? 'is-on' : ''}">
               <div class="h-10 w-full flex items-center justify-center">
-                <img src="${imgUrl(s.img)}" alt="${s.name}" class="max-h-10 max-w-[80%] object-contain drop-shadow-md" draggable="false" />
+                <img src="${imgUrl(s.img)}" alt="" loading="lazy" decoding="async" class="max-h-10 max-w-[80%] object-contain drop-shadow-md" draggable="false" />
               </div>
               <span class="text-[11px] font-bold leading-tight line-clamp-1">${s.name}</span>
-              <span class="font-mono-num text-[10px] text-[#f6efdf]/75">+${s.price} ج.م</span>
+              <span class="font-mono-num text-[10px] text-[#f6efdf]/75">+${fmt(s.price)} ج.م</span>
               ${on ? `<span class="absolute top-1.5 left-1.5 w-4 h-4 rounded-full bg-[#f5b82e] text-[#17201b] text-[10px] font-bold flex items-center justify-center">✓</span>` : ""}
             </button>`;
         })
@@ -1696,6 +1930,7 @@
         return;
       }
       state.burger.presetName = null;
+      state.burger.presetPrice = null;
       state.burger.pieces.push({ key: state.burger.nextKey++, id, delay: 0 });
       const d = BURGER_BY_ID[id];
       setLastNote(`تمت الإضافة · ${d.name}`, d.note);
@@ -1710,6 +1945,11 @@
       if (state.burger.crowned) return;
       const p = state.burger.pieces.find(x => x.key === key);
       if (!p || p.leaving) return;
+      // Editing a preset turns it into a custom burger, so the menu price no longer applies.
+      if (state.burger.presetPrice != null) {
+        state.burger.presetName = null;
+        state.burger.presetPrice = null;
+      }
       p.leaving = true;
       renderStage();
       setTimeout(() => {
@@ -1730,6 +1970,7 @@
       const p = BURGER_PRESETS[idx];
       state.burger.crowned = false;
       state.burger.presetName = p.name;
+      state.burger.presetPrice = p.price;
       state.burger.pieces = p.layers.map((id, i) => ({
         key: state.burger.nextKey++,
         id,
@@ -1761,10 +2002,10 @@
 
     window.addGrillPiece = (id) => {
       state.grills.activeTrayId = null;
-      if (state.grills.items.length >= 12) { showToast("الصنية اتملت! أضفها للطلب وابدأ صنية جديدة."); return; }
+      if (state.grills.items.length >= 12) { showToast("الصينية اتملت! أضفها للطلب وابدأ صينية جديدة."); return; }
       state.grills.items.push(id);
       const p = GRILL_PIECES.find(x => x.id === id);
-      setLastNote(`أضفت للصنية · ${p.name}`, `الوزن التقريبي ${p.grams} جم · السعر ${p.price} ج.م`);
+      setLastNote(`أضفت للصينية · ${p.name}`, `الوزن التقريبي ${p.grams} جم · السعر ${fmt(p.price)} ج.م`);
       renderAll();
     };
     window.removeGrillById = (id) => {
@@ -1841,7 +2082,7 @@
         setTimeout(() => {
           state.cart.push({
             title: draft.title,
-            details: draft.lines.map(l => l.label).join(" + "),
+            details: draftDetails(draft),
             total: draft.total,
           });
           showToast(`تم تثبيت البرجر وإضافته للفاتورة (${egp(draft.total)}) 🍔`);
@@ -1853,6 +2094,7 @@
       if (state.mode === "burger" && state.burger.crowned) {
         state.burger.crowned = false;
         state.burger.presetName = null;
+        state.burger.presetPrice = null;
         state.burger.combo = false;
         state.burger.pieces = [{ key: state.burger.nextKey++, id: "beef", delay: 120 }];
         document.getElementById("stage-canvas").innerHTML = "";
@@ -1862,7 +2104,7 @@
 
       state.cart.push({
         title: draft.title,
-        details: draft.lines.map(l => l.label).join(" · "),
+        details: draftDetails(draft),
         total: draft.total,
       });
       showToast(`تمت إضافة "${draft.title}" للفاتورة ✓`);
@@ -1873,6 +2115,7 @@
       if (state.mode === "burger") {
         state.burger.crowned = false;
         state.burger.presetName = null;
+        state.burger.presetPrice = null;
         state.burger.combo = false;
         state.burger.pieces = [];
         document.getElementById("stage-canvas").innerHTML = "";
@@ -1897,14 +2140,26 @@
       showToast("تم مسح السلة");
     });
 
+    // P0-3: nothing is added to the cart until the offer is confirmed.
     document.getElementById("btn-sunday-deal").addEventListener("click", () => {
+      const m = document.getElementById("sunday-modal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    });
+    document.getElementById("close-sunday").addEventListener("click", () => closeModal("sunday-modal"));
+    document.getElementById("btn-sunday-cancel").addEventListener("click", () => closeModal("sunday-modal"));
+    document.getElementById("sunday-modal").addEventListener("click", (e) => {
+      if (e.target.id === "sunday-modal") closeModal("sunday-modal");
+    });
+    document.getElementById("btn-sunday-confirm").addEventListener("click", () => {
       state.cart.push({
-        title: "🔥 عرض الأحد: ٢ برجر تافولا",
-        details: "عرض الصفحة الخاص (٢ برجر مشوي على الفحم)",
+        title: "عرض الأحد: ٢ برجر تافولا كلاسيك",
+        details: "٢ × تافولا كلاسيك كوكتيل (سنجل) — عرض الصفحة",
         total: 160,
       });
+      closeModal("sunday-modal");
       renderReceipt();
-      showToast("تمت إضافة عرض الأحد (٢ برجر بـ 160 ج.م) للفاتورة!");
+      showToast("اتضاف عرض الأحد (٢ برجر كلاسيك) بـ 160.00 ج.م ✓");
     });
 
     function syncModeNote() {
@@ -1918,7 +2173,7 @@
           const t = GRILL_TRAYS.find(x => x.id === state.grills.activeTrayId);
           setLastNote(t.name, t.note);
         } else {
-          setLastNote("صنية مشويات مخصصة", "اضغط على المشويات تحت عشان تضيفها للصنية وتتابع الوزن وعدد الأفراد على الميزان.");
+          setLastNote("صينية مشويات مخصصة", "اضغط على المشويات تحت عشان تضيفها للصينية وتتابع الوزن وعدد الأفراد على الميزان.");
         }
       } else if (state.mode === "crepe") {
         const c = CREPE_ITEMS.find(x => x.id === state.crepe.selectedId) || CREPE_ITEMS[0];
@@ -1939,11 +2194,84 @@
       });
     });
 
+    window.setOrderMethod = (method) => {
+      state.method = method === "pickup" ? "pickup" : "delivery";
+      document.querySelectorAll(".method-seg button").forEach(b => {
+        b.setAttribute("aria-pressed", String(b.dataset.method === state.method));
+      });
+      const sel = document.getElementById("cust-method");
+      if (sel) sel.value = DELIVERY_METHOD[state.method];
+      const note = document.getElementById("method-note");
+      if (note) {
+        note.textContent = state.method === "delivery"
+          ? "العنوان مطلوب · رسوم التوصيل تتأكد من المطعم"
+          : "استلام من الفرع — بجوار بوابة نادي الشرقية";
+      }
+      const label = document.getElementById("cust-address-label");
+      if (label) {
+        label.innerHTML = state.method === "delivery"
+          ? 'العنوان بالتفصيل (مطلوب للتوصيل) <span class="text-[#e5432d]">*</span>'
+          : 'العنوان (اختياري للاستلام)';
+      }
+      const orderLabel = document.getElementById("order-method-label");
+      if (orderLabel) orderLabel.textContent = DELIVERY_METHOD[state.method];
+      if (state.method === "pickup") setFieldError("cust-address", "");
+    };
+
+    // P0-4: name, phone and address are required before anything is sent to the restaurant.
+    const EG_PHONE_RE = /^01[0125]\d{8}$/;
+    function normalizePhone(value) {
+      const digits = String(value).replace(/[^\d]/g, "");
+      if (digits.startsWith("0020")) return "0" + digits.slice(4);
+      if (digits.startsWith("20") && digits.length === 12) return "0" + digits.slice(2);
+      return digits;
+    }
+    function setFieldError(id, msg) {
+      const err = document.getElementById("err-" + id);
+      const input = document.getElementById(id);
+      if (!err || !input) return;
+      if (msg) {
+        err.textContent = msg;
+        err.classList.remove("hidden");
+        input.classList.add("border-[#e5432d]", "border-2");
+        input.setAttribute("aria-invalid", "true");
+      } else {
+        err.textContent = "";
+        err.classList.add("hidden");
+        input.classList.remove("border-[#e5432d]", "border-2");
+        input.removeAttribute("aria-invalid");
+      }
+    }
+    function validateOrderForm() {
+      let ok = true;
+      const name = document.getElementById("cust-name").value.trim();
+      if (name.length < 2) {
+        setFieldError("cust-name", "اكتب اسمك (حرفين على الأقل) عشان المطعم يعرف الطلب لمين.");
+        ok = false;
+      } else setFieldError("cust-name", "");
+
+      const phone = normalizePhone(document.getElementById("cust-phone").value);
+      if (!EG_PHONE_RE.test(phone)) {
+        setFieldError("cust-phone", "رقم موبايل مصري غير صحيح — لازم يبدأ بـ 010 أو 011 أو 012 أو 015 ويكون 11 رقم.");
+        ok = false;
+      } else setFieldError("cust-phone", "");
+
+      if (state.method === "delivery") {
+        const address = document.getElementById("cust-address").value.trim();
+        if (address.length < 6) {
+          setFieldError("cust-address", "اكتب العنوان بالتفصيل (شارع + علامة مميزة) عشان الدليفري يوصلك.");
+          ok = false;
+        } else setFieldError("cust-address", "");
+      } else setFieldError("cust-address", "");
+
+      return ok;
+    }
+
     function openCheckout() {
       const draft = getDraftSummary();
       const items = [...state.cart];
       if (items.length === 0 && draft.canAdd) {
-        items.push({ title: draft.title, details: draft.lines.map(l => l.label).join(" · "), total: draft.total });
+        items.push({ title: draft.title, details: draftDetails(draft), total: draft.total });
       }
       if (items.length === 0) {
         showToast("أضف صنف واحد على الأقل عشان تبعت الطلب!");
@@ -1951,7 +2279,10 @@
       }
       const sum = items.reduce((s, x) => s + x.total, 0);
       document.getElementById("checkout-summary-text").textContent =
-        `عدد الأصناف: ${items.length} · الإجمالي: ${egp(sum)} — اكتب بياناتك وهنجهز رسالة واتساب كاملة للمطعم.`;
+        `عدد الأصناف: ${items.length} · الإجمالي: ${egp(sum)} · ${DELIVERY_METHOD[state.method]} — اكتب بياناتك وهنجهز رسالة واتساب كاملة للمطعم.`;
+      ["cust-name", "cust-phone", "cust-address"].forEach(id => setFieldError(id, ""));
+      const sel = document.getElementById("cust-method");
+      if (sel) sel.value = DELIVERY_METHOD[state.method];
       const modal = document.getElementById("checkout-modal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
@@ -1967,25 +2298,26 @@
       const draft = getDraftSummary();
       const items = [...state.cart];
       if (items.length === 0 && draft.canAdd) {
-        items.push({ title: draft.title, details: draft.lines.map(l => l.label).join(" · "), total: draft.total });
+        items.push({ title: draft.title, details: draftDetails(draft), total: draft.total });
       }
       const sum = items.reduce((s, x) => s + x.total, 0);
-      const name = document.getElementById("cust-name").value.trim() || "عميل تافولا";
-      const phone = document.getElementById("cust-phone").value.trim() || "غير مسجل";
-      const method = document.getElementById("cust-method").value;
-      const address = document.getElementById("cust-address").value.trim() || "الزقازيق";
+      const name = document.getElementById("cust-name").value.trim();
+      const phone = normalizePhone(document.getElementById("cust-phone").value);
+      const method = DELIVERY_METHOD[state.method];
+      const address = document.getElementById("cust-address").value.trim();
       const notes = document.getElementById("cust-notes").value.trim();
 
-      let msg = `مرحباً مطعم تافولا 🍔🔥\nطلب جديد رقم #${String(state.orderNo).padStart(3, "0")}:\n\n`;
+      // P0-4: plain UTF-8 text only — no emoji, so nothing arrives as «�».
+      let msg = `مرحباً مطعم تافولا\nطلب جديد رقم #${String(state.orderNo).padStart(3, "0")}:\n\n`;
       items.forEach((it, i) => {
         msg += `${i + 1}) *${it.title}* — ${it.total.toFixed(2)} ج.م\n   (${it.details})\n`;
       });
-      msg += `\n💰 *الإجمالي:* ${sum.toFixed(2)} ج.م\n`;
-      msg += `👤 *الاسم:* ${name}\n`;
-      msg += `📞 *الموبايل:* ${phone}\n`;
-      msg += `🛵 *الاستلام:* ${method}\n`;
-      if (method.includes("توصيل")) msg += `📍 *العنوان:* ${address}\n`;
-      if (notes) msg += `📝 *ملاحظات:* ${notes}\n`;
+      msg += `\n*الإجمالي:* ${sum.toFixed(2)} ج.م\n`;
+      msg += `*الاسم:* ${name}\n`;
+      msg += `*الموبايل:* ${phone}\n`;
+      msg += `*الاستلام:* ${method}\n`;
+      if (state.method === "delivery") msg += `*العنوان:* ${address}\n`;
+      if (notes) msg += `*ملاحظات:* ${notes}\n`;
       return msg;
     }
 
@@ -1995,12 +2327,26 @@
     document.getElementById("checkout-modal").addEventListener("click", (e) => {
       if (e.target.id === "checkout-modal") closeModal("checkout-modal");
     });
+    document.getElementById("cust-method").addEventListener("change", (e) => {
+      setOrderMethod(e.target.value === DELIVERY_METHOD.pickup ? "pickup" : "delivery");
+    });
 
     document.getElementById("btn-send-wa").addEventListener("click", () => {
+      if (!validateOrderForm()) {
+        const first = document.querySelector('#checkout-modal [aria-invalid="true"]');
+        if (first) first.focus();
+        showToast("كمّل بيانات الطلب الناقصة قبل الإرسال");
+        return;
+      }
+      const orderNo = state.orderNo;
       const text = encodeURIComponent(buildWhatsAppMessage());
       window.open(`https://wa.me/${WA_NUMBER}?text=${text}`, "_blank");
-      state.orderNo++;
+      // P0-4: the counter moves once per submitted order, and it is persisted.
+      state.orderNo = orderNo + 1;
+      writeOrderSeq(state.orderNo);
+      closeModal("checkout-modal");
       renderReceipt();
+      showToast(`تم تجهيز الطلب #${String(orderNo).padStart(3, "0")} على واتساب ✓`);
     });
 
     document.getElementById("btn-copy-order").addEventListener("click", async () => {
@@ -2025,6 +2371,7 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         closeModal("checkout-modal");
+        closeModal("sunday-modal");
       }
     });
 
@@ -2052,6 +2399,7 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       renderAll();
+      setOrderMethod(state.method);
       preloadAllAssets();
     });
   </script>
