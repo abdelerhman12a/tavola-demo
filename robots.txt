@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /
+
+# This site is copyrighted work. No licence to copy, reproduce, or reuse is granted.
